@@ -156,7 +156,7 @@ useSeo('Certificações', 'Certificados de Rafael Leonan com tecnologias como Vu
       <div class="form-filter col-4" v-intersect="'fade-in-left'">
         <input type="text" class="form-input" v-model="filterCertificateName" placeholder="CERTIFICADO"/>
       </div>
-      <div class="form-filter col-4" v-intersect="'fade-in-left'">
+      <div class="form-filter z-index-997 col-4" v-intersect="'fade-in-left'">
         <div class="dropdown-container" @click.stop>
           <div class="input-box" @click="toggleSelect">
             <input

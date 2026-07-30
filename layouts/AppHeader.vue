@@ -304,7 +304,7 @@ header {
 @media (max-width: 600px) {
   header {
     padding: 12px;
-    z-index: 99;
+    z-index: 999;
     position: fixed;
 
     nav {
@@ -411,7 +411,7 @@ header {
 @media (min-width: 601px) and (max-width: 750px) {
   header {
     padding: 12px;
-    z-index: 99;
+    z-index: 999;
     position: fixed;
 
     nav {
