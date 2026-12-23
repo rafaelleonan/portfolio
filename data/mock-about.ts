@@ -1,6 +1,6 @@
-import type {SoftSkill} from "~/interfaces/about";
+import type { SoftSkill } from '~/types/portfolio'
 
-export const MockSoftSkills = reactive<SoftSkill[]>([
+export const MockSoftSkills: SoftSkill[] = [
 		{
 			"id": "trabalho-em-equipe",
 			"label": "Trabalho em equipe",
@@ -78,4 +78,4 @@ export const MockSoftSkills = reactive<SoftSkill[]>([
 			"icon": "rocket_launch",
 			"level": 5,
 		}
-])
+]

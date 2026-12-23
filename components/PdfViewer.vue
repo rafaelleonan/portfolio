@@ -1,64 +1,78 @@
-<script lang="ts">
-import {defineComponent} from 'vue'
+<script setup lang="ts">
+import { onMounted, ref, watch } from 'vue'
 
-export default defineComponent({
-  name: "PdfViewer",
-  props: {
-    pdfPath: {
-      type: String,
-      required: true
-    }
-  },
-  mounted() {
-    this.loadPdf();
-  },
-  methods: {
-    loadPdf() {
-      const canvas = this.$refs.pdfCanvas
-      const { $pdfjs } = this.$nuxt // Acessa o pdfjs a partir do plugin
+interface PdfDocumentProxy {
+  getPage: (pageNumber: number) => Promise<{
+    getViewport: (options: { scale: number }) => { width: number; height: number }
+    render: (context: {
+      canvasContext: CanvasRenderingContext2D
+      viewport: { width: number; height: number }
+    }) => { promise: Promise<void> }
+  }>
+}
 
-      if (!this.pdfPath) {
-        console.error('Caminho do PDF não fornecido.')
-        return
-      }
+interface PdfJsModule {
+  getDocument: (src: string) => { promise: Promise<PdfDocumentProxy> }
+}
 
-      // Carregar o PDF
-      $pdfjs.getDocument(this.pdfPath).promise.then((pdf) => {
-        console.log('PDF carregado')
+const props = defineProps<{
+  pdfPath: string
+}>()
 
-        // Exibir a primeira página do PDF
-        pdf.getPage(1).then((page) => {
-          const scale = 1.5 // Escala do PDF
-          const viewport = page.getViewport({ scale })
+const pdfCanvas = ref<HTMLCanvasElement | null>(null)
+const errorMessage = ref<string | null>(null)
 
-          // Preparar o canvas com o tamanho correto
-          const context = canvas.getContext('2d')
-          canvas.height = viewport.height
-          canvas.width = viewport.width
+const loadPdf = async () => {
+  if (!import.meta.client || !props.pdfPath || !pdfCanvas.value) return
 
-          // Renderizar a página no canvas
-          const renderContext = {
-            canvasContext: context,
-            viewport: viewport,
-          }
-          page.render(renderContext)
-        })
-      }).catch((error) => {
-        console.error('Erro ao carregar o PDF:', error)
-      })
-    },
+  const nuxtApp = useNuxtApp()
+  const pdfjs = nuxtApp.$pdfjs as PdfJsModule | undefined
+  if (!pdfjs) return
+
+  errorMessage.value = null
+
+  try {
+    const pdf = await pdfjs.getDocument(props.pdfPath).promise
+    const page = await pdf.getPage(1)
+    const viewport = page.getViewport({ scale: 1.5 })
+    const canvas = pdfCanvas.value
+    const context = canvas.getContext('2d')
+    if (!context) return
+
+    canvas.height = viewport.height
+    canvas.width = viewport.width
+    await page.render({ canvasContext: context, viewport }).promise
+  } catch {
+    errorMessage.value = 'Não foi possível renderizar o PDF.'
   }
-})
+}
+
+watch(() => props.pdfPath, loadPdf)
+onMounted(loadPdf)
 </script>
 
 <template>
-  <div>
-    <canvas ref="pdfCanvas"></canvas>
+  <div class="pdf-viewer">
+    <p v-if="errorMessage" class="pdf-viewer__error">{{ errorMessage }}</p>
+    <canvas v-else ref="pdfCanvas"></canvas>
   </div>
 </template>
 
-<style scoped>
-canvas {
-  border: 1px solid black;
+<style scoped lang="scss">
+.pdf-viewer {
+  display: flex;
+  justify-content: center;
+
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--br-solid-blue-1);
+    border-radius: 6px;
+  }
+
+  &__error {
+    font-size: 14px;
+    opacity: 0.85;
+  }
 }
 </style>

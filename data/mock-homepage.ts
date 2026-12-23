@@ -1,8 +1,6 @@
-import {reactive} from "vue";
-import type {BadgeCategory, BadgeTech} from "~/interfaces/homepage";
-import type {Trajectory} from "~/interfaces/geral";
+import type { BadgeCategory, BadgeTech, Trajectory } from '~/types/portfolio'
 
-const Languages = reactive<BadgeTech[]>([
+const Languages: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fjs.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "JAVASCRIPT", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fts.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "TYPESCRIPT", current: true, proficiency_level: 3 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fpython.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "PYTHON", current: false, proficiency_level: 2 },
@@ -15,9 +13,9 @@ const Languages = reactive<BadgeTech[]>([
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fgo.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "GO", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fphp.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "PHP", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fjava.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "JAVA", current: false, proficiency_level: 2 },
-])
+]
 
-const FrameworksAndLibraries = reactive<BadgeTech[]>([
+const FrameworksAndLibraries: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fvue.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "VUE JS", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fflutter.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "FLUTTER", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Frails.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "RUBY ON RAILS", current: true, proficiency_level: 4 },
@@ -28,9 +26,9 @@ const FrameworksAndLibraries = reactive<BadgeTech[]>([
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Felectron.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "ELECTRON JS", current: false, proficiency_level: 1 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Flaravel.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "LARAVEL", current: false, proficiency_level: 1 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fnodejs.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "NODE JS", current: false, proficiency_level: 2 },
-])
+]
 
-const DatabaseAndCloud = reactive<BadgeTech[]>([
+const DatabaseAndCloud: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fmysql.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "MYSQL", current: false, proficiency_level: 3 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fpostgresql.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "POSTGRESQL", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Ffirebase.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "FIREBASE FIRESTORE", current: false, proficiency_level: 2 },
@@ -38,48 +36,48 @@ const DatabaseAndCloud = reactive<BadgeTech[]>([
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Faws-sqs.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "AWS SQS", current: false, proficiency_level: 3 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fs3.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "AWS S3", current: false, proficiency_level: 3 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Faws-ec2.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "AWS EC2", current: false, proficiency_level: 2 },
-])
+]
 
-const DevOpsAndSettingsDevelopment = reactive<BadgeTech[]>([
+const DevOpsAndSettingsDevelopment: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fdocker.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "DOCKER", current: false, proficiency_level: 3 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fdocker.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "DOCKER SWARM", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fkubernetes.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "KUBERNETES", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fgit.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "GIT & GIT FLOW", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fkafka.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "KAFKA", current: true, proficiency_level: 2 },
-])
+]
 
-const FrondEndAndUxUi = reactive<BadgeTech[]>([
+const FrondEndAndUxUi: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fhtml.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "HTML", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fcss.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "CSS", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fsass.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "SASS", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Ffigma.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "FIGMA", current: false, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fadobe-xd.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "ADOBE XD", current: false, proficiency_level: 2 },
-])
+]
 
-const ArchitectureAndDevelopmentPatterns = reactive<BadgeTech[]>([
+const ArchitectureAndDevelopmentPatterns: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Frest-api.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "API RESTful", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fprocess.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "SSR", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fprocess.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "SPA", current: false, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fprocess.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "MVC", current: false, proficiency_level: 4 },
-])
+]
 
-const AuthAndStorage = reactive<BadgeTech[]>([
+const AuthAndStorage: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Ffirebase.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "FIREBASE AUTH", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Ffirebase.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "FIREBASE STORAGE", current: false, proficiency_level: 2 },
-])
+]
 
-const AgileMethodologies = reactive<BadgeTech[]>([
+const AgileMethodologies: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fkanban.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "KANBAN", current: true, proficiency_level: 4 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fscrum.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "SCRUM", current: true, proficiency_level: 3 },
-])
+]
 
-const SO = reactive<BadgeTech[]>([
+const SO: BadgeTech[] = [
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Flinux.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "LINUX", current: false, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fmacos.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "MACOS", current: true, proficiency_level: 2 },
     { src: `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fwindows.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, title: "WINDOWS", current: false, proficiency_level: 2 },
-])
+]
 
-export const MockTechnologies = reactive<BadgeCategory[]>([
+export const MockTechnologies: BadgeCategory[] = [
     { title: "Linguagens", badges: Languages },
     { title: "Frameworks e Bibliotecas", badges: FrameworksAndLibraries },
     { title: "Banco de dados e Cloud", badges: DatabaseAndCloud },
@@ -89,16 +87,16 @@ export const MockTechnologies = reactive<BadgeCategory[]>([
     { title: "Autenticação e Armazenamento", badges: AuthAndStorage },
     { title: "Metodologias Ágeis", badges: AgileMethodologies },
     { title: "Sistemas Operacionais", badges: SO },
-])
+]
 
-export const MockTrajectories = reactive<Trajectory[]>([
+export const MockTrajectories: Trajectory[] = [
     {
-        "text": `Iníciei no mundo da informática no ensino médio através do curso técnico profissionalizante de T.I.
+        "text": `Iniciei no mundo da informática no ensino médio através do curso técnico profissionalizante de T.I.
              No primeiro semestre do curso, houve uma prova 
-             de lógia de programação na escola para concorrer a uma vaga em um curso chamado Coding na Escolas - UFC, onde ensinava lógica de 
-             programação, estruturas condicionais, estruturas de repetição, funções, declaração de variáveis nas linguagens Python
-             e Java. No curso de T.I, aprendi + sobre programação e conceitos básicos de T.I. Ao final ano, realizei cursos onlines de HTML e
-             CSS na plataforma fundação bradesco.`,
+             de lógica de programação na escola para concorrer a uma vaga em um curso chamado Coding nas Escolas - UFC, onde ensinava lógica de 
+             programação, estruturas condicionais, estruturas de repetição, funções e declaração de variáveis nas linguagens Python
+             e Java. No curso de T.I., aprendi mais sobre programação e conceitos básicos de T.I. Ao final do ano, realizei cursos online de HTML e
+             CSS na plataforma Fundação Bradesco.`,
         "year": "2017",
         "html": [
             {
@@ -145,7 +143,7 @@ export const MockTrajectories = reactive<Trajectory[]>([
                 "type": "links",
                 "data": [
                     { "url": "https://github.com/rafaelleonan/calculadora-juros-java", "text": "Repo. do projeto java (Calculadora)" },
-                    { "url": "/projects/3", "text": "Projeto java (Calculadora)" },
+                    { "url": "/projects/calculadora-de-juros-simples-e-compostos-ca12da", "text": "Projeto java (Calculadora)" },
                 ],
                 "text": "Links"
             },
@@ -195,7 +193,7 @@ export const MockTrajectories = reactive<Trajectory[]>([
                 "type": "images",
                 "data": [
                     { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fruby.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "Ruby" },
-                    { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Frails.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "Ruby On Rais" },
+                    { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Frails.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "Ruby On Rails" },
                     { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Felectron.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "Electron" },
                     { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fgo.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "GO" },
                     { "url": `https://firebasestorage.googleapis.com/v0/b/portfolio-2cd49.firebasestorage.app/o/projects%2Fsati%2Ftech%2Fpostgresql.svg?alt=media&token=e2647def-590e-4562-b60b-b3921bdd8dad`, "text": "PostgreSQL" },
@@ -209,7 +207,7 @@ export const MockTrajectories = reactive<Trajectory[]>([
                     { "url": "https://github.com/rafaelleonan/curso-vuejs", "text": "Repo. curso Vue js" },
                     { "url": "https://github.com/rafaelleonan/golang-poo", "text": "Repo. I curso GO" },
                     { "url": "https://github.com/rafaelleonan/cursor-go-validacoes-testes-paginas", "text": "Repo. II curso GO" },
-                    { "url": "https://github.com/rafaelleonan/https://github.com/rafaelleonan/curso-basico-golang", "text": "Repo. II curso GO" },
+                    { "url": "https://github.com/rafaelleonan/curso-basico-golang", "text": "Repo. III curso GO" },
                     { "url": "https://github.com/rafaelleonan/carousel", "text": "Repo. estudo Electron JS" },
                 ],
                 "text": "Links"
@@ -313,9 +311,9 @@ export const MockTrajectories = reactive<Trajectory[]>([
     },
     {
         "text": `Neste ano concluí todos os cursos que tinha iniciado no ano anterior na plataforma da Udemy.
-             Os cursos são sobre Docker com Swarn e Kubernetes, Programação em Shell Script, UI & UX - Adobe XD e PSD,
+             Os cursos são sobre Docker com Swarm e Kubernetes, Programação em Shell Script, UI & UX - Adobe XD e PSD,
              UI - Figma, Desenvolvimento iOS e também iniciei novos cursos. O que aprendi nos cursos,
-             apliquei diriamente no meu trabalho onde obtive muitos conhecimentos também, mais até do que nos cursos e principalmente
+             apliquei diariamente no meu trabalho onde obtive muitos conhecimentos também, mais até do que nos cursos e principalmente
              com outros desenvolvedores com mais tempo na área. No segundo semestre concluí a faculdade de ADS.`,
         "year": "2024",
         "html": [
@@ -343,7 +341,7 @@ export const MockTrajectories = reactive<Trajectory[]>([
     {
         "text": `Finalizei todos os cursos pendentes na Udemy que tinha iniciado ao longo de 2024.
              Cursos completos de PHP, React JS + TypeScript, React Native, Java + Spring Boot, Flutter aplicações web responsivas,
-             Python + Django, TypeScript, Desenvolvimento iOS e iniciei um curso de Google Cloud Professional Coud Architect.
+             Python + Django, TypeScript, Desenvolvimento iOS e iniciei um curso de Google Cloud Professional Cloud Architect.
              Por fim, assinei a ATA de colação de grau do curso de Análise e Desenvolvimento de Sistemas que concluí no final de 2024.`,
         "year": "2025",
         "html": [
@@ -370,4 +368,4 @@ export const MockTrajectories = reactive<Trajectory[]>([
             },
         ]
     }
-])
+]

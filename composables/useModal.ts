@@ -1,16 +1,19 @@
 export const useModal = () => {
-    // Usamos um identificador (string) para permitir múltiplos modais diferentes
-    const activeModalId = useState<string | null>('active-modal-id', () => null);
+  const activeModalId = useState<string | null>('active-modal-id', () => null)
 
-    const openModal = (id: string) => {
-        activeModalId.value = id;
-        document.body.classList.add('modal-open');
-    };
+  const openModal = (id: string) => {
+    activeModalId.value = id
+    if (import.meta.client) {
+      document.body.classList.add('modal-open')
+    }
+  }
 
-    const closeModal = () => {
-        activeModalId.value = null;
-        document.body.classList.remove('modal-open');
-    };
+  const closeModal = () => {
+    activeModalId.value = null
+    if (import.meta.client) {
+      document.body.classList.remove('modal-open')
+    }
+  }
 
-    return { activeModalId, openModal, closeModal };
-};
+  return { activeModalId, openModal, closeModal }
+}

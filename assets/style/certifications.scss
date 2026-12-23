@@ -20,9 +20,31 @@
     background-color: var(--bg-solid-blue-1);
     color: var(--color-solid-blue-1);
 
-    img {
+    .card-cert-media {
+      position: relative;
       width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
       border-radius: $rl-app-desktop-br-sm $rl-app-desktop-br-sm 0 0;
+      background-color: var(--bg-solid-blue-1);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .card-cert-zoom {
+        right: 8px;
+        bottom: 8px;
+        width: 32px;
+        height: 32px;
+
+        .material-icons {
+          font-size: 17px;
+        }
+      }
     }
 
     .card-l-text {

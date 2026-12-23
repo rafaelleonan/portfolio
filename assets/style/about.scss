@@ -307,14 +307,10 @@
       width: 100%;
       position: relative;
 
-      .material-icons {
-        position: absolute;
-        bottom: 15px;
-        right: 15px;
-        z-index: 99;
-        color: $rl-app-brown-500;
-        border: 1px solid $rl-app-brown-500;
-        padding: 2px;
+      img {
+        display: block;
+        width: 100%;
+        cursor: zoom-in;
       }
     }
 

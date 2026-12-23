@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <NuxtLayout/>
+  <NuxtLayout />
 </template>
 
-<style lang="sass" src="assets/style/app.scss"></style>
+<style lang="scss" src="assets/style/app.scss"></style>

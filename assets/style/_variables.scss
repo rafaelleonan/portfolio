@@ -201,13 +201,22 @@ $theme-light: (
   "br-solid-blue-1": map.get($colors, "blue-200"),
   "br-solid-blue-2": map.get($colors, "blue-900"),
   "br-solid-blue-3": map.get($colors, "blue-500"),
-  "br-solid-brown": map.get($colors, "brown-500"),
-  "br-solid-input-1": map.get($colors, "blue-50"),
-  "br-solid-input-focus-1": map.get($colors, "blue-100"),
+  "br-solid-brown": map.get($colors, "brown-600"),
+  "br-solid-brown-1": map.get($colors, "brown-700"),
+  "br-solid-input-1": map.get($colors, "blue-100"),
+  "br-solid-input-focus-1": map.get($colors, "blue-400"),
   "br-solid-tag-1": map.get($colors, "blue-500"),
-  "br-solid-btn-1": map.get($colors, "blue-300"),
-  "br-solid-btn-focus-1": map.get($colors, "blue-500"),
+  "br-solid-btn-1": map.get($colors, "blue-400"),
+  "br-solid-btn-focus-1": map.get($colors, "blue-600"),
   "br-solid-header-page": map.get($colors, "black-10"),
+
+/* SURFACES & ACCESSIBILITY TOKENS */
+  "surface-card": rgba(255, 255, 255, 0.86),
+  "surface-card-strong": #ffffff,
+  "surface-card-border": rgba(27, 41, 50, 0.14),
+  "bg-grid-opacity": 0.18,
+  "focus-ring": #8e7b63,
+  "text-muted": #49545b,
 
 /* BOX SHADOW */
   "bs-solid-blue-1": map.get($colors, "blue-100"),
@@ -217,14 +226,14 @@ $theme-light: (
   "color-solid-blue-1": map.get($colors, "blue-900"),
   "color-solid-blue-2": map.get($colors, "blue-500"),
   "color-solid-blue-3": map.get($colors, "blue-50"),
-  "color-solid-btn-1": map.get($colors, "blue-300"),
-  "color-solid-btn-focus-1": map.get($colors, "blue-500"),
+  "color-solid-btn-1": map.get($colors, "blue-500"),
+  "color-solid-btn-focus-1": map.get($colors, "blue-900"),
   "color-solid-brown-1": map.get($colors, "brown-900"),
-  "color-solid-brown-2": map.get($colors, "brown-500"),
-  "color-solid-brown-3": map.get($colors, "brown-500"),
-  "color-solid-brown-4": map.get($colors, "brown-700"),
-  "color-solid-brown-progress": map.get($colors, "brown-800"),
-  "color-solid-input-1": map.get($colors, "blue-500"),
+  "color-solid-brown-2": map.get($colors, "brown-700"),
+  "color-solid-brown-3": map.get($colors, "brown-700"),
+  "color-solid-brown-4": map.get($colors, "brown-800"),
+  "color-solid-brown-progress": map.get($colors, "brown-900"),
+  "color-solid-input-1": map.get($colors, "blue-700"),
 );
 
 $theme-dark: (
@@ -259,6 +268,14 @@ $theme-dark: (
   "br-solid-btn-1": map.get($colors, "blue-100"),
   "br-solid-btn-focus-1": map.get($colors, "blue-50"),
   "br-solid-header-page": map.get($colors, "white-10"),
+
+/* SURFACES & ACCESSIBILITY TOKENS */
+  "surface-card": rgba(19, 29, 36, 0.82),
+  "surface-card-strong": #131d24,
+  "surface-card-border": rgba(200, 173, 140, 0.18),
+  "bg-grid-opacity": 0.14,
+  "focus-ring": #dac8b2,
+  "text-muted": #b8bdbf,
 
 /* BOX SHADOW */
   "bs-solid-blue-1": map.get($colors, "blue-900"),

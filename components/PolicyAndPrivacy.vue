@@ -1,13 +1,13 @@
 <template>
   <Transition name="fade">
     <div v-if="visualizeConsent || visualizeConsentCookie" class="cookie-consent">
-      <div class="options-consent" v-if="showSettings">
+      <div v-if="showSettings" class="options-consent">
         <h3>Preferências de Cookies</h3>
         <p>
-          Para mais informações dos dados utilizados, acesse a política de privacidade:<br/>
-          <nuxt-link to="/policy-and-privacy">
-            Política de Privacidade
-          </nuxt-link>
+          Para mais informações sobre os dados utilizados, consulte nossa
+          <nuxt-link to="/privacy">Política de Privacidade</nuxt-link>
+          e os
+          <nuxt-link to="/terms">Termos de Uso</nuxt-link>.
         </p>
         <form @submit.prevent="handleAcceptOptions">
           <label class="switch-checkbox">
@@ -15,17 +15,17 @@
             <span class="slider">
               <span class="check-ball"></span>
             </span>
-            Cookies Essenciais (Cookies de tema)
+            Cookies Essenciais (Preferências de tema e privacidade)
           </label>
           <label class="switch-checkbox">
-            <input type="checkbox" v-model="analytics" />
+            <input v-model="analytics" type="checkbox" />
             <span class="slider">
               <span class="check-ball"></span>
             </span>
-            Cookies de Análise (Google Analytics)
+            Cookies de Análise (Google Analytics 4)
           </label>
           <label class="switch-checkbox">
-            <input type="checkbox" v-model="feedback" />
+            <input v-model="feedback" type="checkbox" />
             <span class="slider">
               <span class="check-ball"></span>
             </span>
@@ -34,22 +34,27 @@
 
           <div class="d-flex d-flex--align-center d-flex--justify-center d-flex--gap-12px w-100">
             <button type="submit">Salvar Preferências</button>
-            <button @click="showSettings = false">Voltar</button>
+            <button type="button" @click="showSettings = false">Voltar</button>
           </div>
         </form>
       </div>
-      <div class="d-flex d-flex--column d-flex--align-center d-flex--justify-center d-flex--gap-20px" v-else>
+      <div v-else class="d-flex d-flex--column d-flex--align-center d-flex--justify-center d-flex--gap-20px">
         <p>
-          Este site utiliza cookies e coleta dados para melhorar sua experiência.<br/>
-          <nuxt-link to="/policy-and-privacy">
-            Política de Privacidade
-          </nuxt-link>
+          Este site utiliza cookies para melhorar sua experiência.<br />
+          Consulte a <nuxt-link to="/privacy">Política de Privacidade</nuxt-link>
+          e os <nuxt-link to="/terms">Termos de Uso</nuxt-link>.
         </p>
         <div class="button-actions">
-          <button @click="handleAcceptAll">Aceitar TODOS e Prosseguir</button>
-          <button @click="showConfigureCookies">Configurar</button>
-          <button @click="handleDecline">Recusar todos</button>
-          <button @click="onlyClose" v-if="consent.analytics || consent.feedback || !visualizeConsentCookie">Fechar</button>
+          <button type="button" @click="handleAcceptAll">Aceitar TODOS e Prosseguir</button>
+          <button type="button" @click="showConfigureCookies">Configurar</button>
+          <button type="button" @click="handleDecline">Recusar todos</button>
+          <button
+            v-if="consent.analytics || consent.feedback || !visualizeConsentCookie"
+            type="button"
+            @click="onlyClose"
+          >
+            Fechar
+          </button>
         </div>
       </div>
     </div>
@@ -57,58 +62,68 @@
 </template>
 
 <script setup lang="ts">
-import { useConsent } from '~/composables/useConsent'
 import { ref } from 'vue'
-import {useGtag, useNotifications} from '#imports'
+import { useGtag, useNotifications, useRuntimeConfig } from '#imports'
+import { useConsent } from '~/composables/useConsent'
 
 const showSettings = ref(false)
-const { consent, visualizeConsent, visualizeConsentCookie, setConsent, resetConsent, toggleConsent } = useConsent()
+const {
+  consent,
+  visualizeConsent,
+  visualizeConsentCookie,
+  setConsent,
+  resetConsent,
+  toggleConsent,
+} = useConsent()
 const analytics = ref(consent.value.analytics)
 const feedback = ref(consent.value.feedback)
 
 const { gtag } = useGtag()
+const config = useRuntimeConfig()
 const { addNotification } = useNotifications()
+
+const syncAnalyticsConsent = (granted: boolean) => {
+  if (!config.public.gaId) return
+  try {
+    gtag('consent', 'update', {
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    })
+  } catch {
+    // gtag opcional
+  }
+}
 
 const handleAcceptAll = () => {
   setConsent({
     essential: true,
     analytics: true,
-    feedback: true
+    feedback: true,
   })
-  gtag('consent', 'update', {
-    analytics_storage: 'granted'
-  })
+  syncAnalyticsConsent(true)
   showSettings.value = false
-  addNotification("Preferências atualizadas com sucesso!", 'success', 8000)
+  addNotification('Preferências atualizadas com sucesso!', 'success', 6000)
 }
 
 const handleAcceptOptions = () => {
   setConsent({
     essential: true,
     analytics: analytics.value,
-    feedback: feedback.value
+    feedback: feedback.value,
   })
-  if (analytics.value) {
-    gtag('consent', 'update', {
-      analytics_storage: 'granted'
-    })
-  } else {
-    gtag('consent', 'update', {
-      analytics_storage: 'denied'
-    })
-  }
+  syncAnalyticsConsent(analytics.value)
   showSettings.value = false
-  addNotification("Preferências atualizadas com sucesso!", 'success', 8000)
+  addNotification('Preferências atualizadas com sucesso!', 'success', 6000)
 }
 
 const handleDecline = () => {
   resetConsent()
   analytics.value = false
   feedback.value = false
-  gtag('consent', 'update', {
-    analytics_storage: 'denied'
-  })
-  addNotification("Preferências atualizadas com sucesso! Cookies bloqueados.", 'success', 8000)
+  syncAnalyticsConsent(false)
+  addNotification('Preferências atualizadas! Cookies opcionais bloqueados.', 'success', 6000)
 }
 
 const onlyClose = () => toggleConsent(false)

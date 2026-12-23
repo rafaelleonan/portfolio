@@ -1,7 +1,6 @@
-import type {Certificates} from "~/interfaces/certificates";
-import {reactive} from "vue";
+import type { Course } from '~/types/portfolio'
 
-export const MockCertificates = reactive<Certificates[]>([
+export const MockCertificates: Course[] = [
     {
 			"id": "UC-9429735b-c612-4387-88e2-92cfe0b6878d",
       "link": "https://www.udemy.com/certificate/UC-9429735b-c612-4387-88e2-92cfe0b6878d/",
@@ -339,7 +338,7 @@ export const MockCertificates = reactive<Certificates[]>([
           {"tag": "default-app", "name": "Elixir"},
           {"tag": "default-app", "name": "Programação funcional"}
       ],
-      "tags": ["Lógica", "Terminal", "Progamação funcional", "Backend"]
+      "tags": ["Lógica", "Terminal", "Programação funcional", "Backend"]
     },
     {
       "id": "UC-9ad3b702-32f2-4e9f-a1a1-55b05dba5596",
@@ -354,7 +353,7 @@ export const MockCertificates = reactive<Certificates[]>([
           {"tag": "default-app", "name": "Elixir"},
           {"tag": "default-app", "name": "Programação funcional"}
       ],
-      "tags": ["Lógica", "Terminal", "Progamação funcional", "Backend"]
+      "tags": ["Lógica", "Terminal", "Programação funcional", "Backend"]
     },
     {
       "id": "UC-277a8a2d-a235-48aa-8ff3-6b14692b4ad0",
@@ -712,4 +711,4 @@ export const MockCertificates = reactive<Certificates[]>([
         ],
         "tags": ["Backend", "API RESTful"]
     }
-])
+]

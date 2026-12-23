@@ -1,62 +1,90 @@
 <script setup lang="ts">
-import { onBeforeUnmount, watch, computed } from 'vue';
-import {useModal} from "~/composables/useModal"
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useModal } from '~/composables/useModal'
 
 const props = defineProps<{
-  id: string; // Novo: Identificador único do modal
-  hiddenFooter?: boolean;
-  hiddenHeader?: boolean;
-  noCloseModalClickBackdrop?: boolean;
-  title?: string;
-  size?: 'sm' | 'lg' | string; // Tipagem levemente melhorada
-  onConfirm?: () => void;
-  onCancel?: () => void;
-}>();
+  id: string
+  hiddenFooter?: boolean
+  hiddenHeader?: boolean
+  noCloseModalClickBackdrop?: boolean
+  title?: string
+  size?: 'sm' | 'lg' | string
+  onConfirm?: () => void
+  onCancel?: () => void
+}>()
 
-const { activeModalId, closeModal } = useModal();
+const { activeModalId, closeModal } = useModal()
 
-// O modal só aparece se o ID ativo for o ID deste componente
-const isVisible = computed(() => activeModalId.value === props.id);
+const isVisible = computed(() => activeModalId.value === props.id)
 
 function handleCancel() {
-  closeModal();
-  props.onCancel?.();
+  closeModal()
+  props.onCancel?.()
 }
 
 function handleConfirm() {
-  closeModal();
-  props.onConfirm?.();
+  closeModal()
+  props.onConfirm?.()
 }
 
-// Watcher para gerenciar o scroll do body
-watch(isVisible, (isOpen) => {
-  if (isOpen) {
-    document.body.classList.add('modal-open');
-  } else {
-    document.body.classList.remove('modal-open');
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && isVisible.value) {
+    handleCancel()
   }
-});
+}
+
+watch(isVisible, (isOpen) => {
+  if (!import.meta.client) return
+  if (isOpen) {
+    document.body.classList.add('modal-open')
+  } else {
+    document.body.classList.remove('modal-open')
+  }
+})
+
+onMounted(() => {
+  if (import.meta.client) {
+    window.addEventListener('keydown', handleKeydown)
+  }
+})
 
 onBeforeUnmount(() => {
-  document.body.classList.remove('modal-open');
-});
+  if (import.meta.client) {
+    window.removeEventListener('keydown', handleKeydown)
+    if (isVisible.value) {
+      document.body.classList.remove('modal-open')
+    }
+  }
+})
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="fade">
       <div
-          v-if="isVisible"
-          class="modal-backdrop"
-          @click.self="noCloseModalClickBackdrop ? null : handleCancel()"
+        v-if="isVisible"
+        class="modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="title || 'Modal'"
+        @click.self="noCloseModalClickBackdrop ? null : handleCancel()"
       >
-        <div class="modal-container" :class="{'modal-sm': size === 'sm', 'modal-lg': size === 'lg'}">
-
-          <header class="modal-header mb-2" v-if="!hiddenHeader">
+        <div
+          class="modal-container"
+          :class="{ 'modal-sm': size === 'sm', 'modal-lg': size === 'lg' }"
+        >
+          <header v-if="!hiddenHeader" class="modal-header mb-2">
             <div class="d-flex d-flex--align-center d-flex--justify-between w-100">
               <h2 v-if="title">{{ title }}</h2>
-              <slot name="header" v-else></slot>
-              <span class="material-icons cursor--pointer" @click="handleCancel">close</span>
+              <slot v-else name="header"></slot>
+              <button
+                type="button"
+                class="modal-close-btn"
+                aria-label="Fechar modal"
+                @click="handleCancel"
+              >
+                <span class="material-icons">close</span>
+              </button>
             </div>
           </header>
 
@@ -64,10 +92,10 @@ onBeforeUnmount(() => {
             <slot></slot>
           </section>
 
-          <footer class="modal-footer" v-if="!hiddenFooter">
+          <footer v-if="!hiddenFooter" class="modal-footer">
             <slot name="footer">
-              <button class="btn-cancel" @click="handleCancel">Cancelar</button>
-              <button class="btn-confirm" @click="handleConfirm">Confirmar</button>
+              <button type="button" class="btn-cancel" @click="handleCancel">Cancelar</button>
+              <button type="button" class="btn-confirm" @click="handleConfirm">Confirmar</button>
             </slot>
           </footer>
         </div>
@@ -79,35 +107,70 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 @use "@/assets/style/variables" as *;
 
-// Animação de entrada/saída
-.fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 
 .modal-backdrop {
   position: fixed;
-  inset: 0; // Top, left, right, bottom: 0
-  background: rgba(0, 0, 0, 0.6); // Usei rgba fixo ou sua variável $rl-app-black-50
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999; // Aumentado para garantir sobreposição
-  backdrop-filter: blur(2px);
+  z-index: 9999;
+  backdrop-filter: blur(4px);
   overflow: hidden;
 
   .modal-container {
     background: var(--bg-solid-blue-1);
-    border-radius: 8px;
+    color: var(--color-solid-blue-1);
+    border: 1px solid var(--br-solid-blue-1);
+    border-radius: 10px;
     max-width: 900px;
     max-height: 90vh;
     width: 90%;
     padding: 1.5rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    overflow-y: auto; // Garante que o conteúdo longo role dentro do modal
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    overflow-y: auto;
 
     .modal-header {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--br-solid-header-page);
+      padding-bottom: 0.75rem;
       margin-bottom: 1rem;
-      h2 { margin: 0; font-family: 'Montserrat', sans-serif; }
+
+      h2 {
+        margin: 0;
+        font-family: "Montserrat", sans-serif;
+        font-size: $rl-app-desktop-fs-xl;
+      }
+
+      .modal-close-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--color-solid-blue-1);
+        cursor: pointer;
+        border-radius: 6px;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 200ms ease, border-color 200ms ease;
+
+        &:hover,
+        &:focus-visible {
+          background-color: var(--bg-opacity-1);
+          border-color: var(--br-solid-brown);
+          outline: none;
+        }
+      }
     }
 
     .modal-footer {
@@ -120,18 +183,34 @@ onBeforeUnmount(() => {
         padding: 0.6rem 1.2rem;
         border: none;
         cursor: pointer;
-        border-radius: 4px;
+        border-radius: 6px;
         font-weight: 600;
-        transition: filter 0.2s;
+        transition: filter 0.2s, transform 0.2s;
 
-        &:hover { filter: brightness(1.1); }
-        &.btn-cancel { background: #444; color: #fff; }
-        &.btn-confirm { background: $rl-app-brown-500; color: #fff; }
+        &:hover {
+          filter: brightness(1.08);
+          transform: translateY(-1px);
+        }
+
+        &.btn-cancel {
+          background: #444;
+          color: #fff;
+        }
+
+        &.btn-confirm {
+          background: $rl-app-brown-500;
+          color: $rl-app-blue-900;
+        }
       }
     }
 
-    &.modal-sm { width: 450px; }
-    &.modal-lg { width: 900px; }
+    &.modal-sm {
+      width: 460px;
+    }
+
+    &.modal-lg {
+      width: 900px;
+    }
   }
 }
 

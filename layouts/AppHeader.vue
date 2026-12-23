@@ -1,53 +1,69 @@
 <script lang="ts" setup>
-import { useSidebar } from '~/composables/useSidebar';
-import { useTheme } from '~/composables/useTheme';
-import {onBeforeUnmount, watch} from "vue";
+import { onBeforeUnmount, watch } from 'vue'
+import { useSidebar } from '~/composables/useSidebar'
+import { useTheme } from '~/composables/useTheme'
 
-const isSidebarVisible = useSidebar();
-const { theme, toggleTheme } = useTheme();
+const isSidebarVisible = useSidebar()
+const { theme, toggleTheme } = useTheme()
 
 function toggleSidebar() {
-  isSidebarVisible.value = !isSidebarVisible.value;
+  isSidebarVisible.value = !isSidebarVisible.value
 }
 
 function closeSidebar() {
-  isSidebarVisible.value = false;
+  isSidebarVisible.value = false
 }
 
-watch(() => isSidebarVisible.value, (isOpen) => {
-  if (isOpen) {
-    document.body.classList.add('modal-open');
-  } else {
-    document.body.classList.remove('modal-open');
+watch(
+  () => isSidebarVisible.value,
+  (isOpen) => {
+    if (!import.meta.client) return
+    if (isOpen) {
+      document.body.classList.add('modal-open')
+    } else {
+      document.body.classList.remove('modal-open')
+    }
   }
-});
+)
 
 onBeforeUnmount(() => {
-  document.body.classList.remove('modal-open');
-});
+  if (import.meta.client) {
+    document.body.classList.remove('modal-open')
+  }
+})
 </script>
 
 <template>
-  <header :class="{'show-menu': isSidebarVisible}">
-    <nav>
+  <header :class="{ 'show-menu': isSidebarVisible }">
+    <nav aria-label="Navegação principal">
       <div class="mobile-nav">
-        <div class="menu-mobile" @click="toggleSidebar">
-        <span class="material-icons">
-          menu
-        </span>
-        </div>
-        <nuxt-link to="/" class="homepage-logo" @click="closeSidebar">
+        <button
+          type="button"
+          class="menu-mobile"
+          :aria-expanded="isSidebarVisible"
+          aria-label="Abrir ou fechar menu de navegação"
+          @click="toggleSidebar"
+        >
+          <span class="material-icons">{{ isSidebarVisible ? 'close' : 'menu' }}</span>
+        </button>
+        <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
           <div class="vertical-left"></div>
           <div class="vertical-right"></div>
           <div class="triangle-up"></div>
           <div class="l-vertical-left"></div>
           <div class="l-horizontal-bottom"></div>
         </nuxt-link>
-        <button @click="toggleTheme" class="switch-theme" :class="{'light': theme === 'light' }">
-          <span class="material-icons">{{ theme === "light" ? "dark_mode" : "light_mode" }}</span>
+        <button
+          type="button"
+          class="switch-theme"
+          :class="{ light: theme === 'light' }"
+          :aria-label="theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'"
+          @click="toggleTheme"
+        >
+          <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
         </button>
       </div>
-      <nuxt-link to="/" class="homepage-logo" @click="closeSidebar">
+      <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
         <div class="vertical-left"></div>
         <div class="vertical-right"></div>
         <div class="triangle-up"></div>
@@ -56,28 +72,33 @@ onBeforeUnmount(() => {
       </nuxt-link>
       <div class="nav-links">
         <nuxt-link to="/resume" @click="closeSidebar">
-          <span class="material-icons">wysiwyg</span>
+          <span class="material-icons" aria-hidden="true">wysiwyg</span>
           <span>Resumo</span>
         </nuxt-link>
         <nuxt-link to="/certifications" @click="closeSidebar">
-          <span class="material-icons">card_membership</span>
+          <span class="material-icons" aria-hidden="true">card_membership</span>
           <span>Certificações</span>
         </nuxt-link>
         <nuxt-link to="/projects" @click="closeSidebar">
-          <span class="material-icons">code</span>
+          <span class="material-icons" aria-hidden="true">code</span>
           <span>Projetos</span>
         </nuxt-link>
         <nuxt-link to="/about" @click="closeSidebar">
-          <span class="material-icons">folder_shared</span>
+          <span class="material-icons" aria-hidden="true">folder_shared</span>
           <span>Sobre mim</span>
         </nuxt-link>
       </div>
-      <button @click="toggleTheme" class="switch-theme" :class="{'light': theme === 'light' }">
-        <span class="material-icons">{{ theme === "light" ? "dark_mode" : "light_mode" }}</span>
+      <button
+        type="button"
+        class="switch-theme"
+        :class="{ light: theme === 'light' }"
+        :aria-label="theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'"
+        @click="toggleTheme"
+      >
+        <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
       </button>
     </nav>
-    <div class="click-to-close-menu-mobile" @click="toggleSidebar">
-    </div>
+    <div class="click-to-close-menu-mobile" @click="closeSidebar"></div>
   </header>
 </template>
 
@@ -85,7 +106,9 @@ onBeforeUnmount(() => {
 @use "assets/style/variables" as *;
 
 header {
-  padding: 25px;
+  position: relative;
+  z-index: 10;
+  padding: 20px 25px;
   background-color: transparent;
   width: 100%;
 
@@ -95,8 +118,10 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px;
+    padding: 12px 18px;
     border-radius: $rl-app-desktop-br-lg;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.06);
 
     .mobile-nav {
       display: none;
@@ -107,6 +132,7 @@ header {
       display: block;
       width: 45px;
       height: 50px;
+      flex-shrink: 0;
 
       .triangle-up {
         transition: all 300ms ease-in-out;
@@ -169,7 +195,8 @@ header {
           border-bottom-color: $rl-app-blue-100;
         }
 
-        .vertical-left, .vertical-right {
+        .vertical-left,
+        .vertical-right {
           background-color: $rl-app-blue-100;
         }
 
@@ -184,105 +211,129 @@ header {
         }
       }
 
-      &.router-link-active {
+      &.router-link-exact-active {
         .triangle-up {
           border-bottom-color: $rl-app-brown-500;
         }
 
-        .vertical-left, .vertical-right {
+        .vertical-left,
+        .vertical-right {
           background-color: $rl-app-brown-500;
         }
 
-        .l-vertical-left {
-          background-color: $rl-app-brown-700;
-        }
-
+        .l-vertical-left,
         .l-horizontal-bottom {
           background-color: $rl-app-brown-700;
-        }
-
-        &:hover {
-          .triangle-up {
-            border-bottom-color: $rl-app-brown-200;
-          }
-
-          .vertical-left, .vertical-right {
-            background-color: $rl-app-brown-200;
-          }
-
-          .l-vertical-left {
-            width: 13px;
-            background-color: $rl-app-brown-400;
-          }
-
-          .l-horizontal-bottom {
-            height: 13px;
-            background-color: $rl-app-brown-400;
-          }
         }
       }
     }
 
     .nav-links {
       display: flex;
-      justify-content: start;
+      justify-content: flex-start;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
 
       a {
+        position: relative;
         display: flex;
         justify-content: center;
         align-items: center;
         color: $rl-app-blue-50;
-        //font-size: $rl-app-desktop-fs-sm;
-        font-size: clamp(10px, 1vw + 0.1rem, 28px);
+        font-size: clamp(12px, 0.85vw + 0.25rem, 15px);
+        font-weight: 500;
+        letter-spacing: 0.04em;
         height: 42px;
         text-decoration: none;
         text-transform: uppercase;
-        border-bottom: 2px solid transparent;
-        padding: 6pt;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 8px;
         background-color: transparent;
-        transition: all ease-in-out 300ms;
+        transition: color 220ms ease, text-shadow 240ms ease, background-color 220ms ease;
         gap: 6px;
 
-        &:hover {
-          color: $rl-app-brown-500;
-          border-bottom: 2px solid $rl-app-brown-500;
+        /* Luz difusa suave emanando abaixo do texto (sem borda/linha dura) */
+        &::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          bottom: -2px;
+          width: 82%;
+          height: 16px;
+          border-radius: 50%;
+          background: radial-gradient(
+            ellipse at center,
+            currentColor 0%,
+            rgba(200, 173, 140, 0.28) 42%,
+            transparent 76%
+          );
+          transform: translateX(-50%) scale(0.75);
+          opacity: 0;
+          filter: blur(6px);
+          transition: opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
+        }
+
+        .material-icons {
+          font-size: 18px;
+        }
+
+        &:hover,
+        &:focus-visible {
+          color: $rl-app-brown-300;
+          background-color: rgba(255, 255, 255, 0.03);
+
+          &::after {
+            opacity: 0.32;
+            transform: translateX(-50%) scale(0.95);
+          }
         }
 
         &.router-link-active {
-          color: $rl-app-brown-500;
-          border-bottom: 2px solid $rl-app-brown-500;
+          color: $rl-app-brown-400;
+          font-weight: 600;
+          text-shadow: 0 0 14px rgba(200, 173, 140, 0.38);
+
+          &::after {
+            opacity: 0.56;
+            transform: translateX(-50%) scale(1.08);
+          }
         }
       }
     }
 
     .switch-theme {
-      width: 46px;
+      width: 48px;
+      height: 26px;
       position: relative;
       border-radius: 20px;
       cursor: pointer;
       padding: 2px;
       display: flex;
       align-items: center;
-      border: 1px solid $rl-app-blue-50;
+      border: 1px solid $rl-app-blue-100;
       background-color: var(--bg-solid-blue-2);
-      transition: background-color 300ms; // Transições de cor continuam válidas
-      justify-content: start;
+      transition: border-color 250ms ease, background-color 250ms ease;
+      justify-content: flex-start;
+      flex-shrink: 0;
+
+      &:hover {
+        border-color: $rl-app-brown-500;
+      }
 
       .material-icons {
         border-radius: 50%;
         background-color: $rl-app-blue-50;
         color: var(--bg-solid-blue-2);
         border: 1px solid $rl-app-blue-50;
-        //font-size: 18px;
-        font-size: clamp(10px, 1vw + 0.1rem, 28px);
-        height: 18px;
-        width: 18px;
+        font-size: 14px;
+        height: 20px;
+        width: 20px;
         display: flex;
         justify-content: center;
         align-items: center;
-        transition: transform 300ms;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
         transform: translateX(0);
       }
 
@@ -306,6 +357,9 @@ header {
     padding: 12px;
     z-index: 999;
     position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
 
     nav {
       position: relative;
@@ -313,7 +367,8 @@ header {
       flex-direction: column;
       padding: 0;
 
-      .homepage-logo, .switch-theme {
+      > .homepage-logo,
+      > .switch-theme {
         display: none;
       }
 
@@ -323,21 +378,25 @@ header {
         align-items: center;
         width: 100%;
         height: 100%;
-        padding: 12px;
+        padding: 10px 14px;
 
         .menu-mobile {
+          background: transparent;
+          border: none;
+          display: inline-flex;
           justify-content: center;
           align-items: center;
           cursor: pointer;
+          padding: 4px;
 
           .material-icons {
             color: $rl-app-blue-50;
-            margin: 0 !important;
           }
         }
 
-        .homepage-logo, .switch-theme {
-          display: block;
+        .homepage-logo,
+        .switch-theme {
+          display: flex;
         }
       }
 
@@ -346,23 +405,35 @@ header {
         width: 100%;
         z-index: -1;
         flex-direction: column;
-        height: 0;
+        max-height: 0;
         border-radius: 0 0 $rl-app-desktop-br-lg $rl-app-desktop-br-lg;
-        transition: all 300ms ease-in-out;
+        transition: max-height 300ms ease-in-out;
         overflow: hidden;
         padding: 0;
         gap: 0;
 
         a {
-          justify-content: start;
+          justify-content: flex-start;
           width: 100%;
-          padding: 12px;
+          padding: 14px 16px;
           height: auto;
           opacity: 0;
-          transition: opacity 250ms ease-in-out;
+          border-radius: 0;
+          transition: opacity 220ms ease-in-out, background-color 200ms ease;
 
-          &:not(:last-child) {
-            margin-right: 0;
+          &::after {
+            left: 16px;
+            bottom: 2px;
+            width: 96px;
+            height: 14px;
+            transform: scale(0.8);
+            transform-origin: left center;
+          }
+
+          &:hover::after,
+          &:focus-visible::after {
+            opacity: 0.3;
+            transform: scale(0.95);
           }
 
           &:last-child {
@@ -370,9 +441,14 @@ header {
           }
 
           &.router-link-active {
-            color: $rl-app-brown-500;
-            border-bottom: 1px solid $rl-app-brown-500;
-            border-top: 1px solid $rl-app-brown-500;
+            color: $rl-app-brown-400;
+            background-color: rgba(200, 173, 140, 0.07);
+            text-shadow: 0 0 14px rgba(200, 173, 140, 0.35);
+
+            &::after {
+              opacity: 0.52;
+              transform: scale(1.05);
+            }
           }
         }
       }
@@ -381,12 +457,10 @@ header {
     &.show-menu {
       nav {
         z-index: 999;
-        border-bottom: none;
 
         .nav-links {
           z-index: 9;
-          height: 200px;
-          border-top: none;
+          max-height: 260px;
 
           a {
             opacity: 1;
@@ -397,12 +471,8 @@ header {
       .click-to-close-menu-mobile {
         display: block;
         position: fixed;
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        background-color: rgba(0,0,0,0.3);
-        overflow: hidden;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.35);
       }
     }
   }
@@ -413,25 +483,23 @@ header {
     padding: 12px;
     z-index: 999;
     position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
 
     nav {
-      position: relative;
-      transition: all 200ms ease-in-out;
-      flex-grow: 1;
-      overflow: hidden;
-
       .nav-links {
-        gap: 16px;
+        gap: 10px;
 
         a {
           gap: 4px;
           flex-direction: column;
-          padding: 3pt;
+          padding: 4px 6px;
           height: auto;
+          font-size: 11px;
         }
       }
     }
   }
 }
-
 </style>

@@ -1,14 +1,12 @@
-import type {Project} from "~/interfaces/projects";
-import {reactive} from "vue";
-import type {GenericOption} from "~/interfaces/geral";
+import type { GenericOption, Project } from '~/types/portfolio'
 
-export const MockProjects = reactive<Project[]>([
+export const MockProjects: Project[] = [
     {
         "id": 1,
         "slug_hash": "sistema-para-gestao-de-hospitais-a12ca2",
         "title": "SISTEMA PARA GESTÃO DE HOSPITAIS",
         "current_index": 0,
-        "card_banner": "https://rafaelleonan.com/images/banner-project-1.png",
+        "card_banner": "https://rafaelleonan.com.br/images/banner-project-1.png",
         "type_project": ["Fullstack", "Design", "Frontend", "Backend", "API RESTful", "Web"],
         "description": `Esse projeto foi planejado e desenvolvido para uma cadeira da faculdade PRÁTICAS INTEGRATIVAS.
           Ele foi desenvolvido com o framework Vue js 3 para o frontend, consumindo os dados de uma REST Full APIs em GO com Fiber.
@@ -2032,9 +2030,9 @@ export const MockProjects = reactive<Project[]>([
             }
         ]
     },
-])
+]
 
-export const OptionsFontSize = reactive<GenericOption[]>([
+export const OptionsFontSize: GenericOption[] = [
     {label: 'Heading 1', value: '32px'},
     {label: 'Heading 2', value: '28px'},
     {label: 'Heading 3', value: '24px'},
@@ -2044,4 +2042,4 @@ export const OptionsFontSize = reactive<GenericOption[]>([
     {label: 'small', value: '12px'},
     {label: 'extra small', value: '10px'},
     {label: '2x extra small', value: '8px'}
-])
+]

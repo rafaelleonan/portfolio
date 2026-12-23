@@ -1,0 +1,137 @@
+{
+  "_comment": "Estrutura de referência das collections no Cloud Firestore para rafaelleonan.com.br",
+  "profile": {
+    "main": {
+      "name": "Rafael Leonan",
+      "role": "Desenvolvedor Full Stack",
+      "headline": "Desenvolvedor Full Stack • Web, Mobile & APIs escaláveis",
+      "bio": "Sou desenvolvedor full stack com experiência em APIs RESTful, mensageria (Kafka, AWS SQS) e front-end Web/Mobile.",
+      "resumeSummary": "Resumo profissional exibido na página /resume e no PDF dinâmico.",
+      "location": "Fortaleza, CE - Brasil",
+      "city": "Fortaleza",
+      "state": "CE",
+      "country": "Brasil",
+      "email": "faelleonan@gmail.com",
+      "phone": "(85) 9 8449-1127",
+      "phoneRaw": "+5585984491127",
+      "website": "https://rafaelleonan.com.br",
+      "photoUrl": "/images/1629036542049_2.jpg",
+      "ogImage": "https://rafaelleonan.com.br/images/og-image.png",
+      "availableForFreelance": true,
+      "links": [
+        {
+          "id": "linkedin",
+          "label": "LinkedIn",
+          "value": "rafael-leonan",
+          "url": "https://www.linkedin.com/in/rafael-leonan",
+          "icon": "open_in_new",
+          "type": "social"
+        },
+        {
+          "id": "github",
+          "label": "GitHub",
+          "value": "rafaelleonan",
+          "url": "https://github.com/rafaelleonan",
+          "icon": "open_in_new",
+          "type": "social"
+        }
+      ]
+    }
+  },
+  "experiences": {
+    "fix-pay": {
+      "company": "FIX PAY Administração de Pagamentos LTDA",
+      "role": "Desenvolvedor Full Stack",
+      "period": "2020 - Atual",
+      "startDate": "2020-01",
+      "current": true,
+      "contractType": "CLT",
+      "location": "Fortaleza, CE",
+      "summary": "Desenvolvimento full stack de novas funcionalidades, integrações de pagamento e sustentação.",
+      "highlights": [
+        "APIs RESTful, Cron Services, Webhooks e mensageria com Kafka e AWS SQS.",
+        "Interfaces Web com Vue.js/TypeScript e apps híbridos em Flutter."
+      ],
+      "technologies": ["Go", "Ruby on Rails", "Vue.js", "TypeScript", "Flutter", "PostgreSQL"],
+      "order": 1
+    }
+  },
+  "courses": {
+    "UC-9429735b-c612-4387-88e2-92cfe0b6878d": {
+      "id": "UC-9429735b-c612-4387-88e2-92cfe0b6878d",
+      "link": "https://www.udemy.com/certificate/UC-9429735b-c612-4387-88e2-92cfe0b6878d/",
+      "certificate_id": "UC-9429735b-c612-4387-88e2-92cfe0b6878d",
+      "image": "https://udemy-certificate.s3.amazonaws.com/image/UC-9429735b-c612-4387-88e2-92cfe0b6878d.jpg",
+      "title": "Desenvolvimento Android e iOS com Flutter",
+      "description": "Udemy, 2021 - 67.5 horas",
+      "issuer": "Udemy",
+      "issuer_date": "2021",
+      "techs": [{ "tag": "default-app", "name": "Flutter" }],
+      "tags": ["Mobile", "iOS", "Android", "Frontend"]
+    }
+  },
+  "projects": {
+    "sistema-para-gestao-de-hospitais-a12ca2": {
+      "id": 1,
+      "slug_hash": "sistema-para-gestao-de-hospitais-a12ca2",
+      "title": "SISTEMA PARA GESTÃO DE HOSPITAIS",
+      "type_project": ["Fullstack", "Design", "Frontend", "Backend", "API RESTful", "Web"],
+      "card_banner": "https://rafaelleonan.com.br/images/banner-project-1.png",
+      "description": "Sistema full stack para gestão de hospitais, unidades e prontuários.",
+      "architectureSummary": "Frontend SPA em Vue 3 consumindo API RESTful em Go + Fiber, persistência em PostgreSQL (AWS RDS) e containers Docker em AWS EC2.",
+      "post_date": "11/01/2025 19:55",
+      "updated_at": "2025-01-11",
+      "featured": true,
+      "order": 1,
+      "images": [
+        { "alt": "Tela de dashboard", "src": "https://..." }
+      ],
+      "external_links": [
+        { "label": "Repositório do portal web", "url": "https://github.com/trabalhos-unifametro/portal-sati" }
+      ],
+      "technologies": [
+        { "name": "VUE JS", "version": "latest", "icon_url": "https://..." },
+        { "name": "GO", "version": "1.19", "icon_url": "https://..." }
+      ],
+      "sections": [],
+      "comments": []
+    }
+  },
+  "legal_documents": {
+    "privacy": {
+      "slug": "privacy",
+      "title": "Política de Privacidade",
+      "subtitle": "Tratamento de dados pessoais e cookies — rafaelleonan.com.br",
+      "version": "2.0",
+      "updatedAt": "23/12/2026",
+      "effectiveDate": "23/12/2026",
+      "summary": "Resumo da Política de Privacidade em conformidade com a LGPD.",
+      "contactEmail": "faelleonan@gmail.com",
+      "sections": [
+        {
+          "id": "informacoes-gerais",
+          "heading": "1. Informações Gerais",
+          "paragraphs": ["Descrição geral do tratamento de dados."],
+          "items": ["Item de detalhamento opcional"]
+        }
+      ]
+    },
+    "terms": {
+      "slug": "terms",
+      "title": "Termos de Uso",
+      "subtitle": "Condições gerais de acesso e uso — rafaelleonan.com.br",
+      "version": "1.0",
+      "updatedAt": "23/12/2026",
+      "effectiveDate": "23/12/2026",
+      "summary": "Resumo dos Termos de Uso do portfólio rafaelleonan.com.br.",
+      "contactEmail": "faelleonan@gmail.com",
+      "sections": [
+        {
+          "id": "aceitacao-dos-termos",
+          "heading": "1. Aceitação dos Termos",
+          "paragraphs": ["Ao acessar o site, você concorda com estes Termos de Uso."]
+        }
+      ]
+    }
+  }
+}

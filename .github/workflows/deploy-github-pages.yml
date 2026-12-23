@@ -1,19 +1,15 @@
-# .github/workflows/deploy.yml
-
 name: Deploy Nuxt SSG to GitHub Pages
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-
 
 concurrency:
   group: "pages"
@@ -36,22 +32,29 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Build Nuxt.js for SSG
+      - name: TypeScript Check
+        run: npm run typecheck
+
+      - name: Generate Nuxt SSG (.output/public)
         run: npm run generate
         env:
+          NUXT_TELEMETRY_DISABLED: "1"
           NUXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NUXT_PUBLIC_FIREBASE_API_KEY }}
           NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
           NUXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NUXT_PUBLIC_FIREBASE_PROJECT_ID }}
           NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
           NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NUXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NUXT_PUBLIC_FIREBASE_APP_ID }}
-          NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
           NUXT_PUBLIC_GA_ID: ${{ secrets.NUXT_PUBLIC_GA_ID }}
 
-      - name: List Generated Files
+      - name: Ensure GitHub Pages CNAME and .nojekyll
         run: |
-          echo "Conteúdo de ./.output/public:"
-          ls -R ./.output/public || true # '|| true' evita que falhe se o diretório não existir
+          echo "rafaelleonan.com.br" > ./.output/public/CNAME
+          touch ./.output/public/.nojekyll
+          ls -la ./.output/public
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

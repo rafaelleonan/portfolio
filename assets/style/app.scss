@@ -1,22 +1,21 @@
 @use "variables" as *;
 @use "utilities" as *;
-@import url("https://fonts.googleapis.com/icon?family=Material+Icons");
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Fira+Code:wght@300..700&display=swap");
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 * {
-  box-sizing: border-box;
   font-family: "Montserrat", sans-serif;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: $rl-app-brown-500 $rl-app-brown-50;
 
-  &::before,
-  &::after {
-    box-sizing: inherit;
-  }
-
   &::-webkit-scrollbar {
-    width: 5px;
+    width: 6px;
+    height: 6px;
   }
 
   &::-webkit-scrollbar-track {
@@ -26,23 +25,30 @@
   &::-webkit-scrollbar-thumb {
     background-color: $rl-app-brown-500;
     border-radius: 6px;
-    border: 3px solid $rl-app-brown-200;
+    border: 1px solid $rl-app-brown-200;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: $rl-app-brown-900;
+    background: $rl-app-brown-800;
   }
 }
 
-@keyframes gradientMove {
-  0% {
-    background-position: 0 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0 50%;
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Evita flash da home antes da hidratação do SplashScreen na 1ª visita da sessão */
+html.splash-pending {
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: var(--bg-gradient-1);
   }
 }
 
@@ -50,52 +56,71 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #000;
   background: var(--bg-gradient-1);
   color: var(--color-solid-blue-1);
   min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
   &.modal-open {
     overflow: hidden;
   }
 
   #__nuxt {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    scroll-behavior: smooth;
-    background: var(--background-gradient-primary);
-    min-height: 100vh;
-    overflow: auto;
+    min-height: 100dvh;
+    overflow-x: clip;
 
     main {
-      background-blend-mode: overlay;
+      position: relative;
+      z-index: 1;
       flex: 1;
       width: 100%;
-      position: relative;
     }
   }
 }
 
-@media (max-width: 600px) {
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (max-width: 750px) {
   html,
   body {
     #__nuxt {
       main {
-        padding-top: 98px;
+        padding-top: 92px;
       }
     }
   }
 }
 
-@media (min-width: 601px) and (max-width: 750px) {
-  html,
-  body {
-    #__nuxt {
-      main {
-        padding-top: 98px;
-      }
-    }
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+
+  .page-enter-active,
+  .page-leave-active,
+  .fade-in-top,
+  .fade-in-bottom,
+  .fade-in-left,
+  .fade-in-right {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

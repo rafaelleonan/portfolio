@@ -1,32 +1,44 @@
-import { ref } from 'vue'
-
-type Notification = {
-	id: number
-	message: string
-	type?: 'success' | 'error' | 'info' | 'warning'
-	duration?: number
+export interface AppNotification {
+  id: number
+  message: string
+  type: 'success' | 'error' | 'info' | 'warning'
+  duration: number
 }
 
-const notifications = ref<Notification[]>([])
-let idCounter = 0
+const activeTimers = new Map<number, ReturnType<typeof setTimeout>>()
 
 export function useNotifications() {
-	function addNotification(message: string, type: Notification['type'] = 'info', duration = 3000) {
-		const id = idCounter++
-		notifications.value.push({ id, message, type, duration })
-		
-		setTimeout(() => {
-			removeNotification(id)
-		}, duration)
-	}
-	
-	function removeNotification(id: number) {
-		notifications.value = notifications.value.filter((n) => n.id !== id)
-	}
-	
-	return {
-		notifications,
-		addNotification,
-		removeNotification,
-	}
+  const notifications = useState<AppNotification[]>('app-notifications', () => [])
+  const counter = useState<number>('app-notifications-counter', () => 0)
+
+  function removeNotification(id: number) {
+    const timer = activeTimers.get(id)
+    if (timer) {
+      clearTimeout(timer)
+      activeTimers.delete(id)
+    }
+    notifications.value = notifications.value.filter((n) => n.id !== id)
+  }
+
+  function addNotification(
+    message: string,
+    type: AppNotification['type'] = 'info',
+    duration = 3500
+  ) {
+    const id = ++counter.value
+    notifications.value = [...notifications.value, { id, message, type, duration }]
+
+    if (import.meta.client) {
+      const timer = setTimeout(() => {
+        removeNotification(id)
+      }, duration)
+      activeTimers.set(id, timer)
+    }
+  }
+
+  return {
+    notifications,
+    addNotification,
+    removeNotification,
+  }
 }

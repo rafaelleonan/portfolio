@@ -1,120 +1,139 @@
 <script setup lang="ts">
-import {useHead} from "#imports";
-import {MockCertificates} from "~/data/mock-certificates";
-import {onMounted, ref, computed, onUnmounted} from "vue";
-import type {BadgeCategory} from "~/interfaces/homepage";
-import type {Certificates, Tech} from "~/interfaces/certificates";
-import {MockTechnologies} from "~/data/mock-homepage";
-import {useRoute, useRouter} from "vue-router";
-import {useSeo} from "~/composables/useSeo";
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { usePortfolioData } from '~/composables/usePortfolioData'
+import { useOptionsImage } from '~/composables/useOptionsImage'
+import { useSeo } from '~/composables/useSeo'
+import type { BadgeCategory, Course, CourseTech } from '~/types/portfolio'
+
+const { courses, technologies } = usePortfolioData()
+const { openModal: openImageLightbox } = useOptionsImage()
 
 const filterCertificateName = ref('')
 const filterCertificateTechSelected = ref<string[]>([])
-const searchTechnology = ref<string>("")
+const searchTechnology = ref('')
 const filterCertificateTypeSelected = ref<string[]>([])
-const searchProjectType = ref<string>("")
-const isOpen = ref(false);
-const isOpenTwo = ref(false);
-const route = useRoute();
-const router = useRouter();
-const certFilterQuery = ref('')
+const searchProjectType = ref('')
+const isOpen = ref(false)
+const isOpenTwo = ref(false)
+const route = useRoute()
+const router = useRouter()
 
 const toggleOptionSelectTypeProject = (option: string) => {
-  if (!filterCertificateTypeSelected.value.some((o) => o.toUpperCase() === option.toUpperCase())) {
-    filterCertificateTypeSelected.value.push(option.toUpperCase());
-    searchProjectType.value = ""
+  const upper = option.toUpperCase()
+  if (!filterCertificateTypeSelected.value.includes(upper)) {
+    filterCertificateTypeSelected.value.push(upper)
+    searchProjectType.value = ''
   } else {
-    filterCertificateTypeSelected.value = filterCertificateTypeSelected.value.filter((opt) => opt.toUpperCase() !== option.toUpperCase());
-  }
-};
-
-const toggleOptionSelect = (option: string) => {
-  if (!filterCertificateTechSelected.value.some((o) => o.toUpperCase() === option.toUpperCase())) {
-    filterCertificateTechSelected.value.push(option.toUpperCase());
-    searchTechnology.value = ""
-  } else {
-    filterCertificateTechSelected.value = filterCertificateTechSelected.value.filter((opt) => opt.toUpperCase() !== option.toUpperCase());
-  }
-};
-
-const closeDropdown = (event: Event) => {
-  if (!(event.target as HTMLElement).closest(".dropdown-container")) {
-    isOpen.value = false;
-  }
-};
-
-const closeDropdownTwo = (event: Event) => {
-  if (!(event.target as HTMLElement).closest(".dropdown-container")) {
-    isOpenTwo.value = false;
-  }
-};
-
-const placeholderSelectTypeProject = (): string => {
-  if (filterCertificateTypeSelected.value.length === 0) {
-    return 'TAGS'
-  } else if (filterCertificateTypeSelected.value.length > 0 && filterCertificateTypeSelected.value.length < 3) {
-    return filterCertificateTypeSelected.value.join(", ")
-  } else {
-    return `${filterCertificateTypeSelected.value.length} tags selecionadas...`
+    filterCertificateTypeSelected.value = filterCertificateTypeSelected.value.filter(
+      (opt) => opt !== upper
+    )
   }
 }
 
+const toggleOptionSelect = (option: string) => {
+  const upper = option.toUpperCase()
+  if (!filterCertificateTechSelected.value.includes(upper)) {
+    filterCertificateTechSelected.value.push(upper)
+    searchTechnology.value = ''
+  } else {
+    filterCertificateTechSelected.value = filterCertificateTechSelected.value.filter(
+      (opt) => opt !== upper
+    )
+  }
+}
+
+const closeDropdowns = (event: Event) => {
+  const el = event.target as HTMLElement | null
+  if (!el?.closest('.dropdown-container')) {
+    isOpen.value = false
+    isOpenTwo.value = false
+  }
+}
+
+const placeholderSelectTypeProject = computed((): string => {
+  if (filterCertificateTypeSelected.value.length === 0) return 'TAGS'
+  if (filterCertificateTypeSelected.value.length < 3) {
+    return filterCertificateTypeSelected.value.join(', ')
+  }
+  return `${filterCertificateTypeSelected.value.length} tags selecionadas...`
+})
+
+const placeholderSelectTechnology = computed((): string => {
+  if (filterCertificateTechSelected.value.length === 0) return 'LINGUAGEM/FRAMEWORK'
+  if (filterCertificateTechSelected.value.length < 3) {
+    return filterCertificateTechSelected.value.join(', ')
+  }
+  return `${filterCertificateTechSelected.value.length} techs selecionadas...`
+})
+
 const clearFilterProjectType = () => {
   filterCertificateTypeSelected.value = []
-  searchProjectType.value = ""
+  searchProjectType.value = ''
 }
 
 const clearFilterTechnologies = () => {
   filterCertificateTechSelected.value = []
-  searchTechnology.value = ""
-}
-
-const placeholderSelectTechnology = (): string => {
-  if (filterCertificateTechSelected.value.length === 0) {
-    return 'LINGUAGEM/FRAMEWORK'
-  } else if (filterCertificateTechSelected.value.length > 0 && filterCertificateTechSelected.value.length < 3) {
-    return filterCertificateTechSelected.value.join(", ")
-  } else {
-    return `${filterCertificateTechSelected.value.length} techs selecionadas...`
-  }
+  searchTechnology.value = ''
 }
 
 const listProjectTypesSearch = computed((): string[] => {
-  let value = searchProjectType.value
-  let listProjectTypes = ["Frontend", "Mobile", "iOS", "Android", "Lógica", "Terminal", "DevOps", "POO", "Programação Funcional", "Desktop", "Web", "Backend", "API RESTful", "Fullstack", "Design"]
-  if (value.trim().length > 0) {
-    return listProjectTypes.filter((f) => f.toLowerCase().includes(value.toLowerCase()))
-  }
-
-  return listProjectTypes
+  const value = searchProjectType.value.trim().toLowerCase()
+  const listProjectTypes = [
+    'Frontend',
+    'Mobile',
+    'iOS',
+    'Android',
+    'Lógica',
+    'Terminal',
+    'DevOps',
+    'POO',
+    'Programação Funcional',
+    'Desktop',
+    'Web',
+    'Backend',
+    'API RESTful',
+    'Fullstack',
+    'Design',
+  ]
+  if (!value) return listProjectTypes
+  return listProjectTypes.filter((f) => f.toLowerCase().includes(value))
 })
 
 const listTechnologiesSearch = computed((): BadgeCategory[] => {
-  let value = searchTechnology.value
-  let listTechnologies = MockTechnologies
-  if (value.trim().length > 0) {
-    return listTechnologies.filter((f) => f.badges.filter((tech) => tech.title.toUpperCase().includes(value.toUpperCase())).length > 0)
-  }
-
-  return listTechnologies
+  const value = searchTechnology.value.trim().toUpperCase()
+  if (!value) return technologies.value
+  return technologies.value
+    .map((group) => ({
+      ...group,
+      badges: group.badges.filter((tech) => tech.title.toUpperCase().includes(value)),
+    }))
+    .filter((group) => group.badges.length > 0)
 })
 
-const computedCertifications = computed(() => {
-  let certificates = MockCertificates
+const computedCertifications = computed<Course[]>(() => {
+  let list = courses.value
 
   if (filterCertificateTypeSelected.value.length > 0) {
-    certificates = certificates.filter((cert) => cert.tags.some((type: string) => filterCertificateTypeSelected.value.includes(type.toUpperCase())))
+    list = list.filter((cert) =>
+      cert.tags.some((type) => filterCertificateTypeSelected.value.includes(type.toUpperCase()))
+    )
   }
 
   if (filterCertificateTechSelected.value.length > 0) {
-    certificates = certificates.filter((cert) => cert.techs.some((tech: Tech) => filterCertificateTechSelected.value.includes(tech.name.toUpperCase())))
+    list = list.filter((cert) =>
+      cert.techs.some((tech: CourseTech) =>
+        filterCertificateTechSelected.value.includes(tech.name.toUpperCase())
+      )
+    )
   }
 
   if (filterCertificateName.value.trim().length > 0) {
-    certificates = certificates.filter((cert) => cert.title.toUpperCase().includes(filterCertificateName.value.toUpperCase()))
+    const query = filterCertificateName.value.trim().toUpperCase()
+    list = list.filter((cert) => cert.title.toUpperCase().includes(query))
   }
 
-  return certificates
+  return list
 })
 
 const toggleSelect = () => {
@@ -127,164 +146,209 @@ const toggleSelectTwo = () => {
   if (isOpenTwo.value) isOpen.value = false
 }
 
+const openCertificateLightbox = (index: number) => {
+  const gallery = computedCertifications.value.map((cert) => ({
+    src: cert.image,
+    alt: `${cert.title} — ${cert.issuer} (${cert.issuer_date})`,
+  }))
+  const current = gallery[index]
+  if (!current) return
+  openImageLightbox(current.src, current.alt, gallery, index)
+}
+
 onMounted(() => {
-  if ('id' in route.query && route.query.id !== null && route.query.id.length > 0) {
-    let cert;
-    cert = MockCertificates.find((cert) => cert.id === route.query.id)
-    filterCertificateName.value = cert?.title ?? ''
-    router.replace({ query: {} });
+  const rawId = route.query.id
+  if (typeof rawId === 'string' && rawId.trim().length > 0) {
+    const cert = courses.value.find((item) => item.id === rawId)
+    if (cert) {
+      filterCertificateName.value = cert.title
+    }
+    router.replace({ query: {} })
   }
-  document.addEventListener("click", closeDropdown);
-  document.addEventListener("click", closeDropdownTwo);
-});
+  document.addEventListener('click', closeDropdowns)
+})
 
 onUnmounted(() => {
-  document.removeEventListener("click", closeDropdown);
-  document.removeEventListener("click", closeDropdownTwo);
-});
+  document.removeEventListener('click', closeDropdowns)
+})
 
-useSeo('Certificações', 'Certificados de Rafael Leonan com tecnologias como Vue, Nuxt, Flutter, Rails, Python, Go e etc.')
-
+useSeo(
+  'Certificações',
+  'Certificados e cursos de Rafael Leonan em Vue.js, Nuxt, TypeScript, Flutter, Ruby on Rails, Python, Go, Docker e Cloud.'
+)
 </script>
 
 <template>
   <section class="section">
-    <div class="title-sm text--uppercase" v-intersect="'fade-in-left'">
-      Meus certificados
-    </div>
+    <h1 class="title-sm text--uppercase" v-intersect="'fade-in-left'">
+      Meus certificados ({{ computedCertifications.length }})
+    </h1>
     <div class="form-filters mt-1">
       <div class="form-filter col-4" v-intersect="'fade-in-left'">
-        <input type="text" class="form-input" v-model="filterCertificateName" placeholder="CERTIFICADO"/>
+        <input
+          v-model="filterCertificateName"
+          type="text"
+          class="form-input"
+          placeholder="CERTIFICADO"
+          aria-label="Filtrar certificados pelo título"
+        />
       </div>
+
       <div class="form-filter z-index-997 col-4" v-intersect="'fade-in-left'">
         <div class="dropdown-container" @click.stop>
           <div class="input-box" @click="toggleSelect">
             <input
-                type="text"
-                v-model="searchProjectType"
-                :placeholder="placeholderSelectTypeProject()"
-                class="input"
+              v-model="searchProjectType"
+              type="text"
+              :placeholder="placeholderSelectTypeProject"
+              class="input"
+              aria-label="Filtrar certificados por tag"
             />
-            <span class="material-icons clear-all"
-                  @click="clearFilterProjectType()"
-                  v-if="(filterCertificateTypeSelected.length > 0 || searchProjectType.length > 0) && !isOpen"
+            <span
+              v-if="(filterCertificateTypeSelected.length > 0 || searchProjectType.length > 0) && !isOpen"
+              class="material-icons clear-all"
+              role="button"
+              aria-label="Limpar tags selecionadas"
+              @click.stop="clearFilterProjectType"
             >
-                close
-              </span>
-            <span class="material-icons icon-dropdown"
-                  v-else
-            >
-                {{ isOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
-              </span>
+              close
+            </span>
+            <span v-else class="material-icons icon-dropdown" aria-hidden="true">
+              {{ isOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+            </span>
           </div>
 
           <ul v-if="isOpen" class="dropdown">
-            <li
-                v-if="listProjectTypesSearch.length > 0"
-                v-for="(option, key) in listProjectTypesSearch"
-                :key="`option-${key}`"
-            >
-              <div class="option"
-                   @click="toggleOptionSelectTypeProject(option)"
-                   :class="{
-                       'selected': filterCertificateTypeSelected.some((o) => o.toUpperCase() === option.toUpperCase()),
-                       'searched': searchProjectType.toUpperCase() === option.toUpperCase()
-                     }"
-              >
-                {{ option }}
-                <span class="material-icons remove">close</span>
-              </div>
-            </li>
-            <div class="not-found-results" v-else>
-              Nenhum resultado encontrado
-            </div>
+            <template v-if="listProjectTypesSearch.length > 0">
+              <li v-for="(option, key) in listProjectTypesSearch" :key="`option-${key}`">
+                <div
+                  class="option"
+                  :class="{
+                    selected: filterCertificateTypeSelected.includes(option.toUpperCase()),
+                    searched: searchProjectType.toUpperCase() === option.toUpperCase(),
+                  }"
+                  @click="toggleOptionSelectTypeProject(option)"
+                >
+                  {{ option }}
+                  <span class="material-icons remove">close</span>
+                </div>
+              </li>
+            </template>
+            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
           </ul>
         </div>
       </div>
+
       <div class="form-filter col-4" v-intersect="'fade-in-left'">
         <div class="dropdown-container" @click.stop>
           <div class="input-box" @click="toggleSelectTwo">
             <input
-                type="text"
-                v-model="searchTechnology"
-                :placeholder="placeholderSelectTechnology()"
-                class="input"
+              v-model="searchTechnology"
+              type="text"
+              :placeholder="placeholderSelectTechnology"
+              class="input"
+              aria-label="Filtrar certificados por tecnologia"
             />
-            <span class="material-icons clear-all"
-                  @click="clearFilterTechnologies()"
-                  v-if="(filterCertificateTechSelected.length > 0 || searchTechnology.length > 0) && !isOpenTwo"
+            <span
+              v-if="(filterCertificateTechSelected.length > 0 || searchTechnology.length > 0) && !isOpenTwo"
+              class="material-icons clear-all"
+              role="button"
+              aria-label="Limpar tecnologias selecionadas"
+              @click.stop="clearFilterTechnologies"
             >
-                close
-              </span>
-            <span class="material-icons icon-dropdown"
-                  v-else
-            >
-                {{ isOpenTwo ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
-              </span>
+              close
+            </span>
+            <span v-else class="material-icons icon-dropdown" aria-hidden="true">
+              {{ isOpenTwo ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+            </span>
           </div>
 
           <ul v-if="isOpenTwo" class="dropdown">
-            <li
-                v-if="listTechnologiesSearch.length > 0"
-                v-for="(option, key) in listTechnologiesSearch"
-                :key="`option-${key}`"
-            >
-              <div class="select-group">
-                <span class="title-group">{{ option.title }}</span>
-                <div class="option-group"
-                     v-for="(tech, techKey) in option.badges"
-                     :key="`option-key-tech-${techKey}`"
-                     :class="{
-                       'selected': filterCertificateTechSelected.some((o) => o.toUpperCase() === tech.title.toUpperCase()),
-                       'searched': searchTechnology.toUpperCase() === tech.title.toUpperCase()
-                     }"
-                     @click="toggleOptionSelect(tech.title)"
-                >
-                  {{ tech.title }}
-                  <span class="material-icons remove">close</span>
+            <template v-if="listTechnologiesSearch.length > 0">
+              <li v-for="(option, key) in listTechnologiesSearch" :key="`option-${key}`">
+                <div class="select-group">
+                  <span class="title-group">{{ option.title }}</span>
+                  <div
+                    v-for="(tech, techKey) in option.badges"
+                    :key="`option-key-tech-${techKey}`"
+                    class="option-group"
+                    :class="{
+                      selected: filterCertificateTechSelected.includes(tech.title.toUpperCase()),
+                      searched: searchTechnology.toUpperCase() === tech.title.toUpperCase(),
+                    }"
+                    @click="toggleOptionSelect(tech.title)"
+                  >
+                    {{ tech.title }}
+                    <span class="material-icons remove">close</span>
+                  </div>
                 </div>
-              </div>
-            </li>
-            <div class="not-found-results" v-else>
-              Nenhum resultado encontrado
-            </div>
+              </li>
+            </template>
+            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
           </ul>
         </div>
       </div>
     </div>
-    <div class="list-certs mt-2" v-if="computedCertifications.length > 0" v-intersect="'fade-in-bottom'">
-      <a v-for="(cert, key) in computedCertifications" :key="`cert-${key}`"
-         :href="cert.link"
-         target="_blank" rel="noopener noreferrer"
-         class="card-link">
-        <img :src="cert.image" :alt="cert.title">
+
+    <div v-if="computedCertifications.length > 0" class="list-certs mt-2" v-intersect="'fade-in-bottom'">
+      <a
+        v-for="(cert, certIdx) in computedCertifications"
+        :key="cert.id"
+        :href="cert.link"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="card-link"
+      >
+        <div class="card-cert-media">
+          <img :src="cert.image" :alt="cert.title" loading="lazy" decoding="async" />
+          <button
+            type="button"
+            class="image-zoom-trigger card-cert-zoom"
+            :aria-label="`Ampliar certificado ${cert.title}`"
+            title="Ampliar certificado"
+            @click.prevent.stop="openCertificateLightbox(certIdx)"
+          >
+            <span class="material-icons" aria-hidden="true">zoom_in</span>
+          </button>
+        </div>
         <div class="card-l-text">
-          <span class="card-l-title">{{ cert.title }}</span><br/>
+          <span class="card-l-title">{{ cert.title }}</span><br />
           <div class="tags">
-              <span class="tag"
-                    v-for="(tag, tKey) in cert.techs"
-                    :class="tag.tag"
-                    :key="`tag-${tKey}`">
-                {{ tag.name }}
-              </span>
+            <span
+              v-for="(tag, tKey) in cert.techs"
+              :key="`tag-${tKey}`"
+              class="tag"
+              :class="tag.tag"
+            >
+              {{ tag.name }}
+            </span>
           </div>
           <span class="card-l-subtitle">{{ cert.description }}</span>
         </div>
       </a>
     </div>
-    <div class="not-found-projects" v-else-if="filterCertificateName.length > 0 || filterCertificateTechSelected.length > 0 || filterCertificateTypeSelected.length > 0">
+
+    <div
+      v-else-if="
+        filterCertificateName.length > 0 ||
+        filterCertificateTechSelected.length > 0 ||
+        filterCertificateTypeSelected.length > 0
+      "
+      class="not-found-projects mt-3"
+    >
       Nenhum resultado encontrado para os filtros aplicados
       <div v-if="filterCertificateName.length > 0" class="item-not-found">
         CERTIFICADO: {{ filterCertificateName }}
       </div>
       <div v-if="filterCertificateTechSelected.length > 0" class="item-not-found">
-        TECNOLOGIAS: {{ filterCertificateTechSelected.join(", ") }}
+        TECNOLOGIAS: {{ filterCertificateTechSelected.join(', ') }}
       </div>
       <div v-if="filterCertificateTypeSelected.length > 0" class="item-not-found">
-        TAGS: {{ filterCertificateTypeSelected.join(", ") }}
+        TAGS: {{ filterCertificateTypeSelected.join(', ') }}
       </div>
     </div>
-    <div class="not-found-projects" v-else>
+
+    <div v-else class="not-found-projects mt-3">
       Nenhum certificado encontrado...
     </div>
   </section>

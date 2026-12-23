@@ -1,271 +1,150 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import AppHeader from '~/layouts/AppHeader.vue'
+import AppFooter from '~/layouts/AppFooter.vue'
+import AnimatedBackground from '~/components/AnimatedBackground.vue'
+import ImageLightbox from '~/components/ImageLightbox.vue'
+import SplashScreen from '~/components/SplashScreen.vue'
+import Notification from '~/components/Notification.vue'
+import { useLoadingController } from '~/composables/useLoading'
+import { usePortfolioData } from '~/composables/usePortfolioData'
+import { useTheme } from '~/composables/useTheme'
 
-import AppHeader from "~/layouts/AppHeader.vue";
-import AppFooter from "~/layouts/AppFooter.vue";
-import SplashScreen from "~/components/SplashScreen.vue";
-import Notification from "~/components/Notification.vue";
-import {useCountLoading, useLoading, useInfoLoading} from "~/composables/useLoading";
-import {MockTechnologies, MockTrajectories} from "~/data/mock-homepage";
-import {MockProjects} from "~/data/mock-projects";
-import {MockCertificates} from "~/data/mock-certificates";
-import {computed, onMounted, reactive, ref, watch} from "vue";
-import {useHead} from "#imports";
-import { useTheme } from '~/composables/useTheme';
-import {useRouter} from "vue-router";
-import type {ComponentCarousel, ComponentInstructions} from "~/interfaces/projects";
-import Modal from "~/components/Modal.vue";
-import {useOptionsImage} from "~/composables/useOptionsImage";
-import {useSeo} from "~/composables/useSeo";
+const SPLASH_SESSION_KEY = 'rl_splash_seen_v1'
 
-const loading = useLoading();
-const counting = useCountLoading();
-const info = useInfoLoading();
+const loader = useLoadingController()
+const { loadPortfolioData, profile, projects } = usePortfolioData()
 const router = useRouter()
-const { srcImage, altImage, closeModal } = useOptionsImage()
 
-const valueScaleImgInitial = ref(1)
-const imageRef = ref<HTMLImageElement | null>(null);
-const lensStyle = reactive({
-  display: 'none',
-  left: '0px',
-  top: '0px',
-  width: '100px',
-  height: '100px',
-});
+let dismissTimer: ReturnType<typeof setTimeout> | null = null
 
-watch(() => router.currentRoute.value, () => {
-  let main: HTMLElement | null  = document.querySelector("main")
-  if (main !== null) main.scrollTo({ top: 0, behavior: 'smooth' })
-})
+watch(
+  () => router.currentRoute.value.fullPath,
+  () => {
+    if (!import.meta.client) return
+    const main = document.querySelector('main')
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+)
 
-const isComponentCarousel = (obj: any): obj is ComponentCarousel => {
-  return obj && typeof obj === 'object' && 'current_index' in obj && 'items' in obj
-}
+const preloadCriticalAssets = async (urls: string[]): Promise<void> => {
+  const uniqueUrls = Array.from(new Set(urls.filter(Boolean)))
+  if (uniqueUrls.length === 0) return
 
-const isComponentInstructions = (obj: any): obj is ComponentInstructions[] => {
-  return obj && typeof obj === 'object' && 'title' in obj[0] && 'instructions' in obj[0]
-}
+  let completed = 0
+  const total = uniqueUrls.length
 
-const preloadTrajectoriesImages = async () => {
-  const promises = []
-  for (const trajectory of MockTrajectories) {
-    for (const html of trajectory.html) {
-      if (html.type === "images") {
-        for (const data of html.data) {
-          counting.value++
-          promises.push(new Promise(resolve => {
-            info.value.push({"local": "Trajectory", "value": data.text})
-            const img = new Image();
-            img.src = data.url;
-            img.onload = resolve;
-            img.onerror = resolve;
-          }))
-        }
+  const loadSingle = (url: string) =>
+    new Promise<void>((resolve) => {
+      const img = new Image()
+      const done = () => {
+        completed += 1
+        loader.updateStageProgress(
+          'assets',
+          completed / total,
+          `Carregando assets críticos (${completed}/${total})...`
+        )
+        resolve()
       }
-    }
-  }
 
-  await Promise.all(promises);
-};
-
-const preloadTechnologiesImages = async () => {
-  const promises = []
-  for (const technology of MockTechnologies) {
-    for (const badge of technology.badges) {
-      counting.value++
-      promises.push(new Promise(resolve => {
-        info.value.push({"local": "Technology", "value": badge.title})
-        const img = new Image();
-        img.src = badge.src;
-        img.onload = resolve;
-        img.onerror = resolve;
-      }))
-    }
-  }
-
-  await Promise.all(promises);
-};
-
-const preloadProjectsImages = async () => {
-  const promises = []
-  for (const project of MockProjects) {
-    for (const image of project.images) {
-      counting.value++
-      promises.push(new Promise(resolve => {
-        info.value.push({"local": "Project -> Image", "value": image.alt})
-        const img = new Image();
-        img.src = image.src;
-        img.onload = resolve;
-        img.onerror = resolve;
-      }))
-    }
-    for (const technology of project.technologies) {
-      promises.push(new Promise(resolve => {
-        counting.value++
-        info.value.push({"local": "Project -> Technology", "value": technology.name})
-        const img = new Image();
-        img.src = technology.icon_url;
-        img.onload = resolve;
-        img.onerror = resolve;
-      }))
-    }
-    for (const section of project.sections) {
-      for (const component of section.components) {
-        if (component.type === "carousel_image_with_text" && isComponentCarousel(component.content)) {
-          for (const item of component.content.items) {
-            promises.push(new Promise(resolve => {
-              counting.value++
-              info.value.push({"local": "Project -> Sections -> Component", "value": item.title})
-              const img = new Image();
-              img.src = item.url;
-              img.onload = resolve;
-              img.onerror = resolve;
-            }))
-          }
-        } else if (component.type === "code_or_instructions" && isComponentInstructions(component.content)) {
-          for (const instruction of component.content) {
-            for (const ins of instruction.instructions) {
-              if (ins.type === "image") {
-                promises.push(new Promise(resolve => {
-                  counting.value++
-                  info.value.push({"local": "Project -> Sections -> Component", "value": ins.title})
-                  const img = new Image();
-                  img.src = ins.content;
-                  img.onload = resolve;
-                  img.onerror = resolve;
-                }))
-              }
-            }
-          }
-        }
+      const safetyTimeout = setTimeout(done, 1800)
+      img.onload = () => {
+        clearTimeout(safetyTimeout)
+        done()
       }
-    }
-  }
+      img.onerror = () => {
+        clearTimeout(safetyTimeout)
+        done()
+      }
+      img.src = url
+    })
 
-  await Promise.all(promises);
-};
+  await Promise.all(uniqueUrls.map(loadSingle))
+}
 
-const preloadCertificatesImages = async () => {
-  const promises = []
-  for (const cert of MockCertificates) {
-    promises.push(new Promise(resolve => {
-      counting.value++
-      info.value.push({"local": "Certificate", "value": cert.title})
-      const img = new Image();
-      img.src = cert.image;
-      img.onload = resolve;
-      img.onerror = resolve;
-    }))
-  }
-
-  await Promise.all(promises);
-};
-
-const onMouseMove = (event: MouseEvent) => {
-  if (imageRef.value) {
-    const container = imageRef.value.parentElement as HTMLElement
-    const containerRect = container.getBoundingClientRect()
-    const lensSize = parseInt(lensStyle.width) / 2
-    let x = event.clientX - containerRect.left - lensSize
-    let y = event.clientY - containerRect.top - lensSize
-    const scaleX = imageRef.value.offsetWidth / container.offsetWidth
-    const scaleY = imageRef.value.offsetHeight / container.offsetHeight
-
-    x = Math.max(0, Math.min(x, containerRect.width - lensSize * 2))
-    y = Math.max(0, Math.min(y, containerRect.height - lensSize * 2))
-
-    lensStyle.left = `${x}px`
-    lensStyle.top = `${y}px`
-    lensStyle.display = 'block'
-
-    imageRef.value.style.transformOrigin = `${(x + lensSize) * scaleX}px ${(y + lensSize) * scaleY}px`
-    imageRef.value.style.transform = `scale(${valueScaleImgInitial.value})`
-  }
-};
-
-const onMouseLeave = () => {
-  lensStyle.display = 'none';
-  if (imageRef.value) {
-    imageRef.value.style.transform = 'scale(1)';
-  }
-};
-
-const toggleZoom = (value: string) => {
-  if (value === '+') {
-    if (valueScaleImgInitial.value < 2) valueScaleImgInitial.value = parseFloat((valueScaleImgInitial.value + 0.1).toFixed(1))
-  } else {
-    if (valueScaleImgInitial.value > 1) valueScaleImgInitial.value = parseFloat((valueScaleImgInitial.value - 0.1).toFixed(1))
+const hasSeenSplashInSession = (): boolean => {
+  try {
+    return window.sessionStorage.getItem(SPLASH_SESSION_KEY) === '1'
+  } catch {
+    return true
   }
 }
 
-const computedValue = computed((): string => {
-  return valueScaleImgInitial.value === 1 ? '100%' : `${parseFloat((valueScaleImgInitial.value * 100).toFixed(1))}%`
-})
-
-useSeo('Portfólio de Desenvolvedor', 'Portfólio de Rafael Leonan desenvolvedor fullstack.')
+const markSplashSeenInSession = (): void => {
+  try {
+    window.sessionStorage.setItem(SPLASH_SESSION_KEY, '1')
+  } catch {
+    // ignore private browsing quota errors
+  }
+}
 
 onMounted(async () => {
-  counting.value = 0
-  loading.value = true;
-  document.body.classList.add('overflow--hidden');
-  info.value = []
-  await preloadTechnologiesImages();
-  await preloadTrajectoriesImages();
-  await preloadProjectsImages();
-  await preloadCertificatesImages();
-  useTheme();
-  setTimeout(() => {
-    document.body.classList.remove('overflow--hidden');
-    loading.value = false;
-    counting.value = 0
-    info.value = []
-  }, 800)
-});
+  useTheme()
+
+  // Roda o SplashScreen apenas 1 vez por sessão (sem alternar ou reexibir após reload/navegação)
+  if (hasSeenSplashInSession()) {
+    document.documentElement.classList.remove('splash-pending')
+    loader.dismiss()
+    await loadPortfolioData()
+    return
+  }
+
+  loader.reset()
+  document.body.classList.add('overflow--hidden')
+  await nextTick()
+  // SplashScreen já está montado em z-index 9999; remove a máscara pré-hidratação sem flash da home
+  document.documentElement.classList.remove('splash-pending')
+
+  try {
+    loader.startStage('init', 'Inicializando tema e preferências...')
+    loader.completeStage('init')
+
+    loader.startStage('data', 'Sincronizando dados do portfólio...')
+    await loadPortfolioData()
+    loader.completeStage('data')
+
+    loader.startStage('assets', 'Preparando assets críticos...')
+    const criticalAssets: string[] = [profile.value.photoUrl, '/images/og-image.png']
+    const firstProjectImage = projects.value[0]?.images?.[0]?.src
+    if (firstProjectImage) {
+      criticalAssets.push(firstProjectImage)
+    }
+    await preloadCriticalAssets(criticalAssets)
+    loader.completeStage('assets')
+
+    loader.finish()
+    markSplashSeenInSession()
+  } finally {
+    dismissTimer = setTimeout(() => {
+      document.body.classList.remove('overflow--hidden')
+      loader.dismiss()
+    }, 420)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (dismissTimer) {
+    clearTimeout(dismissTimer)
+    dismissTimer = null
+  }
+  if (import.meta.client) {
+    document.documentElement.classList.remove('splash-pending')
+    document.body.classList.remove('overflow--hidden')
+  }
+})
 </script>
 
 <template>
+  <AnimatedBackground />
   <Notification />
-  <Modal
-    id="modal-zoom"
-    :hidden-footer="true"
-    :onCancel="closeModal"
-  >
-    <template #header>
-      <div class="options-zoom-image">
-        <button type="button"
-                :disabled="valueScaleImgInitial <= 1"
-                class="btn-action material-icons"
-                @click="toggleZoom('-')">
-          zoom_out
-        </button>
-        <span>{{ computedValue }}</span>
-        <button type="button"
-                :disabled="valueScaleImgInitial === 2"
-                class="btn-action material-icons"
-                @click="toggleZoom('+')">
-          zoom_in
-        </button>
-      </div>
-    </template>
-    <template #default>
-      <div class="zoom-container"
-           @mousemove="onMouseMove"
-           @mouseleave="onMouseLeave">
-        <img :src="srcImage" :alt="altImage" class="zoom-image" ref="imageRef" />
-        <div class="zoom-lens" :style="lensStyle"></div>
-      </div>
-    </template>
-  </Modal>
-
-  <SplashScreen v-if="loading" />
-  <PolicyAndPrivacy v-if="!loading" />
-  <AppHeader/>
+  <ImageLightbox />
+  <SplashScreen />
+  <PolicyAndPrivacy v-if="!loader.isLoading.value" />
+  <AppHeader />
   <main>
     <NuxtPage />
   </main>
-  <AppFooter/>
+  <AppFooter />
 </template>
-
-<style scoped lang="scss">
-
-</style>

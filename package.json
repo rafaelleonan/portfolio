@@ -8,13 +8,14 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "deploy": "gh-pages -d dist -t true"
+    "typecheck": "tsc --noEmit",
+    "deploy:hosting": "npm run generate && firebase deploy --only hosting"
   },
   "dependencies": {
     "@nuxtjs/color-mode": "^4.0.0",
     "@nuxtjs/sitemap": "^7.2.10",
     "firebase": "^11.9.1",
-    "html2pdf.js": "^0.10.3",
+    "jspdf": "^2.5.2",
     "material-icons": "^1.13.12",
     "nuxt": "^3.13.0",
     "nuxt-gtag": "^3.0.2",

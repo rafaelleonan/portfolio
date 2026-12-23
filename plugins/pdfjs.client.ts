@@ -1,5 +1,5 @@
 import { defineNuxtPlugin } from '#app'
-import * as pdfjsLib from 'pdfjs-dist/build/pdf'
+import * as pdfjsLib from 'pdfjs-dist'
 import PdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url'
 
 export default defineNuxtPlugin((nuxtApp) => {
