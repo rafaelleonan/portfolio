@@ -309,12 +309,13 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 @use "assets/style/variables" as *;
 
-.splash-fade-enter-active,
+/* Sem transição de entrada: a Splash já nasce visível em opacity: 1 (zero flash da Home).
+   Apenas fade-out suave único ao finalizar o carregamento inicial. */
 .splash-fade-leave-active {
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.splash-fade-enter-from,
 .splash-fade-leave-to {
   opacity: 0;
   transform: scale(1.015);

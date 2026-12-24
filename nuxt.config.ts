@@ -126,13 +126,6 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Fira+Code:wght@300..700&display=swap',
         },
       ],
-      script: [
-        {
-          innerHTML:
-            "(function(){try{if(!sessionStorage.getItem('rl_splash_seen_v1')){document.documentElement.classList.add('splash-pending')}}catch(e){}})()",
-          tagPosition: 'head',
-        },
-      ],
     },
     pageTransition: { name: 'page', mode: 'out-in' },
   },

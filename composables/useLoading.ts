@@ -7,26 +7,41 @@ const createInitialStages = (): LoadingStage[] => [
   { id: 'ready', label: 'Finalizando interface...', weight: 12, completed: false },
 ]
 
-export const useLoading = () => useState<boolean>('loading', () => false)
+// Estado inicial único e consistente (SSR === Client):
+// Nasce `true` em todo carregamento completo da página (F5 / acesso direto)
+// e muda para `false` uma única vez após concluir o carregamento inicial.
+export const useLoading = () => useState<boolean>('app-splash-visible', () => true)
 
 export const useLoadingController = () => {
   const isLoading = useLoading()
+  const hasCompletedInitialLoad = useState<boolean>('app-splash-completed', () => false)
+  const isRunningInitialLoad = useState<boolean>('app-splash-running', () => false)
   const stages = useState<LoadingStage[]>('loading-stages', createInitialStages)
   const progress = useState<number>('loading-progress', () => 0)
   const stageLabel = useState<string>('loading-stage-label', () => 'Inicializando aplicação...')
   const canContinue = useState<boolean>('loading-can-continue', () => false)
   const dismissedByUser = useState<boolean>('loading-dismissed-by-user', () => false)
 
-  const reset = () => {
+  /**
+   * Inicia o ciclo da splash uma única vez por execução da SPA.
+   * Retorna `false` se já tiver sido concluída ou já estiver em andamento.
+   */
+  const beginInitialLoad = (): boolean => {
+    if (hasCompletedInitialLoad.value || isRunningInitialLoad.value) {
+      return false
+    }
+    isRunningInitialLoad.value = true
+    isLoading.value = true
     stages.value = createInitialStages()
     progress.value = 0
     stageLabel.value = stages.value[0].label
     canContinue.value = false
     dismissedByUser.value = false
-    isLoading.value = true
+    return true
   }
 
   const startStage = (stageId: LoadingStage['id'], customLabel?: string) => {
+    if (hasCompletedInitialLoad.value) return
     const stage = stages.value.find((item) => item.id === stageId)
     if (stage) {
       stageLabel.value = customLabel || stage.label
@@ -34,6 +49,7 @@ export const useLoadingController = () => {
   }
 
   const updateStageProgress = (stageId: LoadingStage['id'], ratio: number, customLabel?: string) => {
+    if (hasCompletedInitialLoad.value) return
     const clampedRatio = Math.max(0, Math.min(1, ratio))
     let total = 0
 
@@ -52,6 +68,7 @@ export const useLoadingController = () => {
   }
 
   const completeStage = (stageId: LoadingStage['id']) => {
+    if (hasCompletedInitialLoad.value) return
     const stage = stages.value.find((item) => item.id === stageId)
     if (stage) {
       stage.completed = true
@@ -62,10 +79,12 @@ export const useLoadingController = () => {
   }
 
   const allowManualContinue = () => {
+    if (hasCompletedInitialLoad.value) return
     canContinue.value = true
   }
 
   const finish = () => {
+    if (hasCompletedInitialLoad.value) return
     stages.value.forEach((stage) => {
       stage.completed = true
     })
@@ -75,20 +94,29 @@ export const useLoadingController = () => {
   }
 
   const dismiss = (manual = false) => {
+    if (hasCompletedInitialLoad.value) {
+      isLoading.value = false
+      return
+    }
     if (manual) {
       dismissedByUser.value = true
     }
+    hasCompletedInitialLoad.value = true
+    isRunningInitialLoad.value = false
     isLoading.value = false
   }
 
   return {
     isLoading,
+    showSplash: isLoading,
+    hasCompletedInitialLoad,
+    isRunningInitialLoad,
     stages,
     progress,
     stageLabel,
     canContinue,
     dismissedByUser,
-    reset,
+    beginInitialLoad,
     startStage,
     updateStageProgress,
     completeStage,

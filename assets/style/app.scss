@@ -39,19 +39,6 @@
   border-radius: 4px;
 }
 
-/* Evita flash da home antes da hidratação do SplashScreen na 1ª visita da sessão */
-html.splash-pending {
-  overflow: hidden;
-
-  &::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    background: var(--bg-gradient-1);
-  }
-}
-
 html,
 body {
   margin: 0;
