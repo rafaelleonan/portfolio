@@ -49,6 +49,23 @@
               :title="stage.label"
             ></li>
           </ul>
+
+          <div class="splash-actions">
+            <button
+              v-if="canContinue"
+              type="button"
+              class="splash-continue-btn"
+              @click="handleContinueNow"
+            >
+              <span>Continuar</span>
+              <span class="material-icons" aria-hidden="true">arrow_forward</span>
+            </button>
+            <div class="splash-legal-links">
+              <nuxt-link to="/privacy" @click="handleContinueNow">Privacidade</nuxt-link>
+              <span aria-hidden="true">•</span>
+              <nuxt-link to="/terms" @click="handleContinueNow">Termos de Uso</nuxt-link>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -65,7 +82,11 @@ interface QuoteItem {
   referencia?: string
 }
 
-const { isLoading, progress, stageLabel, stages } = useLoadingController()
+const { isLoading, progress, stageLabel, stages, canContinue, dismiss } = useLoadingController()
+
+const handleContinueNow = () => {
+  dismiss(true)
+}
 
 const displayProgress = ref(0)
 let rafId: number | null = null
@@ -491,6 +512,60 @@ onBeforeUnmount(() => {
             background-color: $rl-app-brown-500;
             opacity: 1;
             transform: scale(1.2);
+          }
+        }
+      }
+
+      .splash-actions {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .splash-continue-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--br-solid-brown);
+        background-color: var(--bg-opacity-1);
+        color: var(--color-solid-brown-1);
+        font-size: $rl-app-desktop-fs-xs;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform 200ms ease, background-color 200ms ease;
+
+        .material-icons {
+          font-size: 15px;
+        }
+
+        &:hover,
+        &:focus-visible {
+          transform: translateY(-1px);
+          background-color: var(--bg-solid-brown-1);
+        }
+      }
+
+      .splash-legal-links {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: $rl-app-desktop-fs-xs;
+        color: var(--text-muted);
+
+        a {
+          color: var(--color-solid-brown-4);
+          opacity: 0.85;
+          transition: opacity 200ms ease;
+
+          &:hover {
+            opacity: 1;
+            text-decoration: underline;
           }
         }
       }

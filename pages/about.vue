@@ -16,7 +16,12 @@ import {
 import type { SoftSkill, SoftSkillFeedback } from '~/types/portfolio'
 
 const { db, auth } = useFirebase()
-const { consent } = useConsent()
+const {
+  hasFeedbackConsent,
+  canSubmitForms,
+  acceptFeedbackConsent,
+  openConsentSettings,
+} = useConsent()
 const { openModal, closeModal } = useModal()
 const useOptImage = useOptionsImage()
 const { addNotification } = useNotifications()
@@ -133,11 +138,26 @@ const closeModalContact = () => {
   clearForm()
 }
 
+const handleAuthorizeFormCookies = () => {
+  acceptFeedbackConsent()
+  addNotification(
+    'Cookies de formulários e feedbacks autorizados! Agora você já pode enviar.',
+    'success',
+    5000
+  )
+}
+
+const handleOpenPrivacyBanner = () => {
+  closeModal()
+  openConsentSettings()
+}
+
 const sendMessage = async () => {
-  if (!consent.value.feedback) {
+  // Guarda de segurança: valida novamente no submit mesmo se o disabled for removido via DevTools
+  if (!canSubmitForms()) {
     addNotification(
-      'É necessário ativar o cookie de formulários e feedbacks para prosseguir.',
-      'error',
+      'Envio bloqueado: autorize os cookies de formulários nas preferências de privacidade antes de enviar sua mensagem.',
+      'warning',
       8000
     )
     return
@@ -240,10 +260,11 @@ const loadFeedbacks = async () => {
 }
 
 const sendFeedbackSoftSkill = async () => {
-  if (!consent.value.feedback) {
+  // Guarda de segurança: valida novamente no submit mesmo se o disabled for removido via DevTools
+  if (!canSubmitForms()) {
     addNotification(
-      'É necessário ativar o cookie de formulários e feedback para prosseguir.',
-      'error',
+      'Envio bloqueado: autorize os cookies de formulários nas preferências de privacidade antes de enviar seu feedback.',
+      'warning',
       8000
     )
     return
@@ -591,11 +612,43 @@ useSeo('Sobre mim', 'Sobre Rafael Leonan — Experiência profissional, formaç�
                         <textarea id="fb-description" v-model="formDescription" rows="2" name="fb-description" />
                       </label>
                     </div>
+                    <div v-if="!hasFeedbackConsent" class="consent-warning-box" role="alert">
+                      <div class="consent-warning-box__header">
+                        <span class="material-icons" aria-hidden="true">cookie</span>
+                        <strong>Consentimento de cookies necessário</strong>
+                      </div>
+                      <p>
+                        Para enviar feedbacks, autorize os cookies de formulários e feedbacks nas
+                        preferências de privacidade.
+                      </p>
+                      <div class="consent-warning-box__actions">
+                        <button
+                          type="button"
+                          class="consent-warning-box__btn consent-warning-box__btn--primary"
+                          @click="handleAuthorizeFormCookies"
+                        >
+                          Autorizar agora
+                        </button>
+                        <button
+                          type="button"
+                          class="consent-warning-box__btn"
+                          @click="handleOpenPrivacyBanner"
+                        >
+                          Configurar privacidade
+                        </button>
+                      </div>
+                    </div>
                     <div class="actions-form">
                       <button type="button" class="btn btn--sm w-100" :disabled="sendingFormSoftSkill" @click="viewDetails()">
                         VOLTAR
                       </button>
-                      <button type="submit" class="btn btn--sm w-100" :disabled="sendingFormSoftSkill">
+                      <button
+                        type="submit"
+                        class="btn btn--sm w-100"
+                        :disabled="sendingFormSoftSkill || !hasFeedbackConsent"
+                        :aria-disabled="sendingFormSoftSkill || !hasFeedbackConsent"
+                        :title="!hasFeedbackConsent ? 'Autorize os cookies de formulário para habilitar o envio' : undefined"
+                      >
                         {{ sendingFormSoftSkill ? 'ENVIANDO...' : 'ENVIAR' }}
                       </button>
                     </div>
@@ -800,11 +853,43 @@ useSeo('Sobre mim', 'Sobre Rafael Leonan — Experiência profissional, formaç�
               <textarea id="contact-description" v-model="formDescription" rows="5" name="contact-description" required />
             </label>
           </div>
+          <div v-if="!hasFeedbackConsent" class="consent-warning-box" role="alert">
+            <div class="consent-warning-box__header">
+              <span class="material-icons" aria-hidden="true">cookie</span>
+              <strong>Consentimento de cookies necessário</strong>
+            </div>
+            <p>
+              Para enviar mensagens pelo formulário de contato, autorize os cookies de formulários
+              nas preferências de privacidade.
+            </p>
+            <div class="consent-warning-box__actions">
+              <button
+                type="button"
+                class="consent-warning-box__btn consent-warning-box__btn--primary"
+                @click="handleAuthorizeFormCookies"
+              >
+                Autorizar agora
+              </button>
+              <button
+                type="button"
+                class="consent-warning-box__btn"
+                @click="handleOpenPrivacyBanner"
+              >
+                Configurar privacidade
+              </button>
+            </div>
+          </div>
           <div class="actions-form">
             <button type="button" class="btn btn--sm w-100" :disabled="sendingForm" @click="closeModalContact">
               CANCELAR
             </button>
-            <button type="submit" class="btn btn--sm w-100" :disabled="sendingForm">
+            <button
+              type="submit"
+              class="btn btn--sm w-100"
+              :disabled="sendingForm || !hasFeedbackConsent"
+              :aria-disabled="sendingForm || !hasFeedbackConsent"
+              :title="!hasFeedbackConsent ? 'Autorize os cookies de formulário para habilitar o envio' : undefined"
+            >
               {{ sendingForm ? 'ENVIANDO...' : 'ENVIAR' }}
             </button>
           </div>
@@ -922,5 +1007,77 @@ useSeo('Sobre mim', 'Sobre Rafael Leonan — Experiência profissional, formaç�
       background-color: var(--bg-opacity-1);
     }
   }
+}
+
+.consent-warning-box {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(200, 173, 140, 0.55);
+  border-left: 4px solid #c8ad8c;
+  background-color: var(--bg-opacity-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-solid-brown-4);
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-solid-blue-1);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--surface-card-border);
+    background-color: var(--surface-card-strong);
+    color: var(--color-solid-blue-1);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+
+    &:hover {
+      border-color: var(--br-solid-brown);
+      transform: translateY(-1px);
+    }
+
+    &--primary {
+      background-color: #1b2932;
+      border-color: #c8ad8c;
+      color: #eee6db;
+
+      &:hover {
+        background-color: #131d24;
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+.actions-form .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
 }
 </style>

@@ -21,3 +21,9 @@ logs
 # Local env files
 .env
 !.env.example
+
+# Firebase service account keys (nunca versionar!)
+serviceAccountKey.json
+*service-account*.json
+*-service-account*.json
+*firebase-adminsdk*.json

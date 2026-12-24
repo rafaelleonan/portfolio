@@ -12,12 +12,14 @@ import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useTheme } from '~/composables/useTheme'
 
 const SPLASH_SESSION_KEY = 'rl_splash_seen_v1'
+const MIN_SPLASH_DURATION_MS = 3100
 
 const loader = useLoadingController()
 const { loadPortfolioData, profile, projects } = usePortfolioData()
 const router = useRouter()
 
 let dismissTimer: ReturnType<typeof setTimeout> | null = null
+let readingProgressTimer: ReturnType<typeof setInterval> | null = null
 
 watch(
   () => router.currentRoute.value.fullPath,
@@ -28,6 +30,28 @@ watch(
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 )
+
+watch(
+  () => loader.dismissedByUser.value,
+  (dismissed) => {
+    if (!dismissed || !import.meta.client) return
+    clearSplashTimers()
+    markSplashSeenInSession()
+    document.documentElement.classList.remove('splash-pending')
+    document.body.classList.remove('overflow--hidden')
+  }
+)
+
+function clearSplashTimers() {
+  if (dismissTimer) {
+    clearTimeout(dismissTimer)
+    dismissTimer = null
+  }
+  if (readingProgressTimer) {
+    clearInterval(readingProgressTimer)
+    readingProgressTimer = null
+  }
+}
 
 const preloadCriticalAssets = async (urls: string[]): Promise<void> => {
   const uniqueUrls = Array.from(new Set(urls.filter(Boolean)))
@@ -64,6 +88,37 @@ const preloadCriticalAssets = async (urls: string[]): Promise<void> => {
   await Promise.all(uniqueUrls.map(loadSingle))
 }
 
+const waitSmoothRemainingReadingTime = (remainingMs: number): Promise<void> => {
+  if (remainingMs <= 0 || loader.dismissedByUser.value) {
+    return Promise.resolve()
+  }
+
+  return new Promise((resolve) => {
+    const start = performance.now()
+    loader.startStage('ready', 'Preparando experiência...')
+
+    readingProgressTimer = setInterval(() => {
+      if (loader.dismissedByUser.value) {
+        clearSplashTimers()
+        resolve()
+        return
+      }
+
+      const elapsed = performance.now() - start
+      const ratio = Math.min(1, elapsed / remainingMs)
+      loader.updateStageProgress('ready', ratio, ratio >= 0.92 ? 'Tudo pronto!' : 'Preparando experiência...')
+
+      if (ratio >= 1) {
+        if (readingProgressTimer) {
+          clearInterval(readingProgressTimer)
+          readingProgressTimer = null
+        }
+        resolve()
+      }
+    }, 60)
+  })
+}
+
 const hasSeenSplashInSession = (): boolean => {
   try {
     return window.sessionStorage.getItem(SPLASH_SESSION_KEY) === '1'
@@ -91,6 +146,7 @@ onMounted(async () => {
     return
   }
 
+  const splashStartTime = performance.now()
   loader.reset()
   document.body.classList.add('overflow--hidden')
   await nextTick()
@@ -114,21 +170,30 @@ onMounted(async () => {
     await preloadCriticalAssets(criticalAssets)
     loader.completeStage('assets')
 
-    loader.finish()
-    markSplashSeenInSession()
+    // Permite que o usuário continue manualmente se quiser, mantendo leitura confortável por ~3,1s
+    loader.allowManualContinue()
+    const elapsed = performance.now() - splashStartTime
+    const remaining = Math.max(0, MIN_SPLASH_DURATION_MS - elapsed)
+    await waitSmoothRemainingReadingTime(remaining)
+
+    if (!loader.dismissedByUser.value) {
+      loader.finish()
+      markSplashSeenInSession()
+    }
   } finally {
-    dismissTimer = setTimeout(() => {
+    if (!loader.dismissedByUser.value) {
+      dismissTimer = setTimeout(() => {
+        document.body.classList.remove('overflow--hidden')
+        loader.dismiss()
+      }, 380)
+    } else {
       document.body.classList.remove('overflow--hidden')
-      loader.dismiss()
-    }, 420)
+    }
   }
 })
 
 onBeforeUnmount(() => {
-  if (dismissTimer) {
-    clearTimeout(dismissTimer)
-    dismissTimer = null
-  }
+  clearSplashTimers()
   if (import.meta.client) {
     document.documentElement.classList.remove('splash-pending')
     document.body.classList.remove('overflow--hidden')
