@@ -7,7 +7,10 @@ import type { BadgeCategory, Project, ProjectTechnology } from '~/types/portfoli
 
 useSeo(
   'Projetos',
-  'Rafael Leonan — Projetos desenvolvidos com Vue.js, Nuxt, TypeScript, Flutter, Go, Ruby on Rails, Python, Django, PostgreSQL e Docker.'
+  'Explore meus principais projetos desenvolvidos: APIs RESTful, aplicações web, mobile e soluções full stack com Vue.js, Nuxt, Go, Flutter e Docker.',
+  undefined,
+  undefined,
+  { pageType: 'CollectionPage' }
 )
 
 const route = useRoute()

@@ -71,8 +71,11 @@ const handleRefreshData = async () => {
 }
 
 useSeo(
-  'Currículo & Resumo',
-  'Currículo dinâmico de Rafael Leonan — Desenvolvedor Full Stack com experiências, stack técnica, projetos e download de PDF atualizado.'
+  'Resumo',
+  'Resumo profissional, trajetória, experiências, habilidades técnicas em Docker, AWS, PostgreSQL, Go, Vue.js, Flutter e currículo atualizado em PDF.',
+  undefined,
+  undefined,
+  { pageType: 'WebPage' }
 )
 </script>
 

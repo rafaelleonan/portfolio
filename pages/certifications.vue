@@ -174,7 +174,10 @@ onUnmounted(() => {
 
 useSeo(
   'Certificações',
-  'Certificados e cursos de Rafael Leonan em Vue.js, Nuxt, TypeScript, Flutter, Ruby on Rails, Python, Go, Docker e Cloud.'
+  'Formações, certificações em tecnologia e especializações em desenvolvimento de software: Vue.js, Nuxt, TypeScript, Flutter, Ruby on Rails, Go e Cloud.',
+  undefined,
+  undefined,
+  { pageType: 'CollectionPage' }
 )
 </script>
 

@@ -175,7 +175,7 @@ const projectJsonLd = computed(() => {
     image:
       project.value.card_banner ||
       project.value.images[0]?.src ||
-      `${SITE_URL}/images/og-image.png`,
+      `${SITE_URL}/og-image.png`,
     programmingLanguage: project.value.technologies.map((t) => t.name),
     codeRepository: repoLink?.url,
     author: {
@@ -193,7 +193,7 @@ useSeo(
     () =>
       project.value?.card_banner ||
       project.value?.images[0]?.src ||
-      `${SITE_URL}/images/og-image.png`
+      `${SITE_URL}/og-image.png`
   ),
   projectJsonLd
 )

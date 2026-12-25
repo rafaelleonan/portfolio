@@ -47,11 +47,7 @@ onBeforeUnmount(() => {
           <span class="material-icons">{{ isSidebarVisible ? 'close' : 'menu' }}</span>
         </button>
         <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
-          <div class="vertical-left"></div>
-          <div class="vertical-right"></div>
-          <div class="triangle-up"></div>
-          <div class="l-vertical-left"></div>
-          <div class="l-horizontal-bottom"></div>
+          <BrandLogo :size="38" surface="dark" interactive muted />
         </nuxt-link>
         <button
           type="button"
@@ -64,11 +60,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
-        <div class="vertical-left"></div>
-        <div class="vertical-right"></div>
-        <div class="triangle-up"></div>
-        <div class="l-vertical-left"></div>
-        <div class="l-horizontal-bottom"></div>
+        <BrandLogo :size="42" surface="dark" interactive muted />
       </nuxt-link>
       <div class="nav-links">
         <nuxt-link to="/resume" @click="closeSidebar">
@@ -129,102 +121,24 @@ header {
 
     .homepage-logo {
       position: relative;
-      display: block;
-      width: 45px;
-      height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
       flex-shrink: 0;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 220ms ease;
 
-      .triangle-up {
-        transition: all 300ms ease-in-out;
-        position: absolute;
-        width: 0;
-        height: 0;
-        left: 22px;
-        top: 32px;
-        border-left: 8px solid transparent;
-        border-right: 10px solid transparent;
-        border-bottom: 13px solid $rl-app-blue-50;
-        z-index: 99;
+      &:hover,
+      &:focus-visible {
+        background-color: rgba(255, 255, 255, 0.04);
       }
 
-      .vertical-left {
-        transition: all 300ms ease-in-out;
-        position: absolute;
-        height: 20px;
-        width: 30px;
-        bottom: 5px;
-        left: 0;
-        background-color: $rl-app-blue-50;
-        border-radius: 0 0 1px 1px;
-      }
-
-      .vertical-right {
-        transition: all 300ms ease-in-out;
-        position: absolute;
-        height: 28px;
-        width: 40px;
-        top: 5px;
-        left: 0;
-        bottom: 5px;
-        background-color: $rl-app-blue-50;
-        border-radius: 1px 20px 20px 1px;
-      }
-
-      .l-vertical-left {
-        transition: all 300ms ease-in-out;
-        position: absolute;
-        width: 6px;
-        top: 5px;
-        left: 0;
-        bottom: 5px;
-        background-color: $rl-app-blue-100;
-      }
-
-      .l-horizontal-bottom {
-        transition: all 300ms ease-in-out;
-        position: absolute;
-        left: 0;
-        bottom: 5px;
-        height: 6px;
-        width: 20px;
-        background-color: $rl-app-blue-100;
-      }
-
-      &:hover {
-        .triangle-up {
-          border-bottom-color: $rl-app-blue-100;
-        }
-
-        .vertical-left,
-        .vertical-right {
-          background-color: $rl-app-blue-100;
-        }
-
-        .l-vertical-left {
-          width: 13px;
-          background-color: $rl-app-blue-300;
-        }
-
-        .l-horizontal-bottom {
-          height: 13px;
-          background-color: $rl-app-blue-300;
-        }
-      }
-
-      &.router-link-exact-active {
-        .triangle-up {
-          border-bottom-color: $rl-app-brown-500;
-        }
-
-        .vertical-left,
-        .vertical-right {
-          background-color: $rl-app-brown-500;
-        }
-
-        .l-vertical-left,
-        .l-horizontal-bottom {
-          background-color: $rl-app-brown-700;
-        }
+      &:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
       }
     }
 

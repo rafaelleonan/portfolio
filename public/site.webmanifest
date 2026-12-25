@@ -1,0 +1,23 @@
+{
+  "name": "Rafael Leonan — Desenvolvedor Full Stack",
+  "short_name": "Rafael Leonan",
+  "description": "Portfólio oficial de Rafael Leonan — Desenvolvedor Full Stack em Fortaleza/CE.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1115",
+  "theme_color": "#1b2932",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

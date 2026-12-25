@@ -9,8 +9,11 @@ const featuredProjects = computed(() => projects.value.slice(0, 3))
 const highlightedCourses = computed(() => courses.value.slice(0, 10))
 
 useSeo(
-  'Portfólio de Desenvolvedor Full Stack',
-  'Portfólio oficial de Rafael Leonan — Desenvolvedor Full Stack em Fortaleza/CE especialista em Vue.js, TypeScript, Go, Ruby on Rails, Flutter, PostgreSQL e Firebase.'
+  'Rafael Leonan — Desenvolvedor Full Stack | Portfólio',
+  'Sou desenvolvedor full stack com experiência em APIs RESTful, serviços agendados (Cron Service), Webhooks, mensageria (Kafka, AWS SQS), web e mobile.',
+  undefined,
+  undefined,
+  { fullTitle: true, pageType: 'ProfilePage' }
 )
 </script>
 

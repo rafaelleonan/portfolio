@@ -9,9 +9,25 @@ const currentYear = new Date().getFullYear()
   <footer>
     <div class="footer">
       <div class="footer__brand">
+        <nuxt-link
+          to="/"
+          class="footer__logo"
+          aria-label="Página inicial - Rafael Leonan"
+        >
+          <BrandLogo :size="30" surface="dark" interactive />
+        </nuxt-link>
         <span>© 2024 <span aria-hidden="true">•</span> {{ currentYear }} | Rafael Leonan</span>
         <span class="footer__domain">rafaelleonan.com.br</span>
       </div>
+      <nav class="footer__nav" aria-label="Navegação do rodapé">
+        <nuxt-link to="/projects">Projetos</nuxt-link>
+        <span aria-hidden="true">•</span>
+        <nuxt-link to="/certifications">Certificações</nuxt-link>
+        <span aria-hidden="true">•</span>
+        <nuxt-link to="/resume">Resumo</nuxt-link>
+        <span aria-hidden="true">•</span>
+        <nuxt-link to="/about">Sobre mim</nuxt-link>
+      </nav>
       <div class="footer__links">
         <nuxt-link to="/privacy">Política de Privacidade</nuxt-link>
         <span aria-hidden="true">•</span>
@@ -57,6 +73,49 @@ footer {
       justify-content: center;
       align-items: center;
       gap: 10px;
+    }
+
+    &__logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      transition: background-color 200ms ease;
+
+      &:hover,
+      &:focus-visible {
+        background-color: rgba(255, 255, 255, 0.05);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+    }
+
+    &__nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      a {
+        color: $rl-app-blue-50;
+        font-size: $rl-app-desktop-fs-sm;
+        font-weight: 500;
+        padding: 2px 4px;
+        text-decoration: none;
+        transition: color 200ms ease;
+
+        &:hover,
+        &:focus-visible,
+        &.router-link-active {
+          color: $rl-app-brown-300;
+        }
+      }
     }
 
     &__domain {

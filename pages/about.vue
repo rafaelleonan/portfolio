@@ -320,7 +320,13 @@ onMounted(async () => {
   }
 })
 
-useSeo('Sobre mim', 'Sobre Rafael Leonan — Experiência profissional, formação acadêmica, stack técnica e trajetória como Desenvolvedor Full Stack.')
+useSeo(
+  'Sobre mim',
+  'Conheça minha trajetória como desenvolvedor full stack, formação acadêmica na Unifametro, experiência na Fix Pay e stack técnica completa.',
+  undefined,
+  undefined,
+  { pageType: 'AboutPage' }
+)
 </script>
 
 <template>

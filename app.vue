@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import SplashScreen from '~/components/SplashScreen.vue'
+import { useDynamicFavicon } from '~/composables/useDynamicFavicon'
 import { useLoadingController } from '~/composables/useLoading'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useTheme } from '~/composables/useTheme'
 
 const MIN_SPLASH_DURATION_MS = 3100
 
+useDynamicFavicon()
 const loader = useLoadingController()
 const { loadPortfolioData, profile, projects } = usePortfolioData()
 
@@ -123,7 +125,7 @@ onMounted(async () => {
     loader.completeStage('data')
 
     loader.startStage('assets', 'Preparando assets críticos...')
-    const criticalAssets: string[] = [profile.value.photoUrl, '/images/og-image.png']
+    const criticalAssets: string[] = [profile.value.photoUrl, '/og-image.png']
     const firstProjectImage = projects.value[0]?.images?.[0]?.src
     if (firstProjectImage) {
       criticalAssets.push(firstProjectImage)

@@ -6,6 +6,7 @@
       role="status"
       aria-live="polite"
       aria-label="Carregando portfólio de Rafael Leonan"
+      data-nosnippet
     >
       <div class="splash-screen__backdrop" aria-hidden="true"></div>
       <div class="content-splash-screen">
@@ -18,6 +19,9 @@
         </div>
 
         <div class="loader-content">
+          <div class="splash-brand-logo" aria-hidden="true">
+            <BrandLogo :size="58" surface="auto" />
+          </div>
           <div class="loader-text typing-text">
             rafaelleonan.com.br
           </div>
@@ -445,6 +449,17 @@ onBeforeUnmount(() => {
       justify-content: center;
       align-items: center;
       gap: 12px;
+
+      .splash-brand-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        border-radius: 16px;
+        background-color: var(--bg-opacity-1);
+        border: 1px solid var(--surface-card-border);
+        margin-bottom: 4px;
+      }
 
       .loader-text {
         font-weight: 700;

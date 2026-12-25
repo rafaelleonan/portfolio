@@ -19,7 +19,7 @@ export const FALLBACK_PROFILE: Profile = {
   phoneRaw: '+5585984491127',
   website: SITE_URL,
   photoUrl: '/images/1629036542049_2.jpg',
-  ogImage: `${SITE_URL}/images/og-image.png`,
+  ogImage: `${SITE_URL}/og-image.png`,
   availableForFreelance: true,
   links: [
     {
