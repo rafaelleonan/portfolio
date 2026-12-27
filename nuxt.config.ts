@@ -10,7 +10,7 @@ const GA_ID = (process.env.NUXT_PUBLIC_GA_ID || '').trim()
 export default defineNuxtConfig({
   srcDir: '',
   ssr: true,
-  css: ['material-icons/iconfont/material-icons.css'],
+  css: ['~/assets/style/fonts.scss', 'material-icons/iconfont/material-icons.css'],
   modules: ['nuxt-gtag', '@nuxtjs/sitemap', '@nuxtjs/color-mode'],
   runtimeConfig: {
     public: {
@@ -141,11 +141,26 @@ export default defineNuxtConfig({
           href: `${SITE_URL}/apple-touch-icon.png`,
         },
         { rel: 'manifest', href: '/site.webmanifest' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Fira+Code:wght@300..700&display=swap',
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/montserrat-latin.woff2',
+          crossorigin: 'anonymous',
+        },
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/montserrat-italic-latin.woff2',
+          crossorigin: 'anonymous',
+        },
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/fira-code-latin.woff2',
+          crossorigin: 'anonymous',
         },
       ],
     },

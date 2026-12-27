@@ -9,7 +9,7 @@
       data-nosnippet
     >
       <div class="splash-screen__backdrop" aria-hidden="true"></div>
-      <div class="content-splash-screen">
+      <div class="content-splash-screen" :class="{ 'is-fonts-ready': fontsReady }">
         <div class="passagem-biblica">
           <p class="passagem-biblica__quote" v-html="fraseAtual.html"></p>
           <span class="passagem-biblica__meta">
@@ -93,8 +93,10 @@ const handleContinueNow = () => {
 }
 
 const displayProgress = ref(0)
+const fontsReady = ref(false)
 let rafId: number | null = null
 let phraseIntervalId: ReturnType<typeof setInterval> | null = null
+let fontsFallbackTimer: ReturnType<typeof setTimeout> | null = null
 
 const QUOTES: QuoteItem[] = [
   {
@@ -284,6 +286,21 @@ onMounted(() => {
   lastPhraseIndex = pickIndexWithoutRepeat(LOADING_PHRASES.length, 'rl_last_loading_phrase_idx')
   loadingPhrase.value = LOADING_PHRASES[lastPhraseIndex]
 
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    fontsFallbackTimer = setTimeout(() => {
+      fontsReady.value = true
+    }, 800)
+    document.fonts.ready.then(() => {
+      if (fontsFallbackTimer !== null) {
+        clearTimeout(fontsFallbackTimer)
+        fontsFallbackTimer = null
+      }
+      fontsReady.value = true
+    })
+  } else {
+    fontsReady.value = true
+  }
+
   if (progress.value > 0) {
     animateProgressTo(progress.value)
   }
@@ -299,6 +316,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (fontsFallbackTimer !== null) {
+    clearTimeout(fontsFallbackTimer)
+    fontsFallbackTimer = null
+  }
   if (rafId !== null) {
     cancelAnimationFrame(rafId)
     rafId = null
@@ -412,6 +433,35 @@ onBeforeUnmount(() => {
     justify-content: space-between;
     align-items: center;
     padding: 48px 32px 56px;
+
+    .passagem-biblica,
+    .loader-text,
+    .loader-phrase,
+    .progress-bar-text,
+    .splash-actions {
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+    }
+
+    .typing-text {
+      animation: none;
+    }
+
+    &.is-fonts-ready {
+      .passagem-biblica,
+      .loader-text,
+      .loader-phrase,
+      .progress-bar-text,
+      .splash-actions {
+        opacity: 1;
+      }
+
+      .typing-text {
+        animation:
+          typing 1.6s steps(19, end) forwards,
+          blink-caret 0.75s step-end infinite;
+      }
+    }
 
     .passagem-biblica {
       flex: 1;
