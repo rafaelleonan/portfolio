@@ -1,6 +1,6 @@
 <template>
   <Transition name="fade">
-    <div v-if="visualizeConsent || visualizeConsentCookie" class="cookie-consent">
+    <div v-if="visualizeConsent" class="cookie-consent">
       <div v-if="showSettings" class="options-consent">
         <h3>Preferências de Cookies</h3>
         <p>
@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useGtag, useNotifications, useRuntimeConfig } from '#imports'
 import { useConsent } from '~/composables/useConsent'
 
@@ -71,12 +71,21 @@ const {
   consent,
   visualizeConsent,
   visualizeConsentCookie,
+  syncConsentFromStorage,
   setConsent,
   resetConsent,
   toggleConsent,
+  toggleConsentCookie,
 } = useConsent()
 const analytics = ref(consent.value.analytics)
 const feedback = ref(consent.value.feedback)
+
+onMounted(() => {
+  syncConsentFromStorage()
+  analytics.value = consent.value.analytics
+  feedback.value = consent.value.feedback
+  syncAnalyticsConsent(consent.value.analytics)
+})
 
 const { gtag } = useGtag()
 const config = useRuntimeConfig()
@@ -126,7 +135,10 @@ const handleDecline = () => {
   addNotification('Preferências atualizadas! Cookies opcionais bloqueados.', 'success', 6000)
 }
 
-const onlyClose = () => toggleConsent(false)
+const onlyClose = () => {
+  toggleConsent(false)
+  toggleConsentCookie(false)
+}
 
 const showConfigureCookies = () => {
   showSettings.value = true
