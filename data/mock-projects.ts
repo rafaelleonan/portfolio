@@ -2,6 +2,152 @@ import type { GenericOption, Project } from '~/types/portfolio'
 
 export const MockProjects: Project[] = [
     {
+        "id": 9,
+        "slug_hash": "vida-financeira-app-controle-pessoal",
+        "title": "VIDA FINANCEIRA",
+        "current_index": 0,
+        "order": 1,
+        "featured": true,
+        "card_banner": "https://vidafinanceira.rafaelleonan.com.br/og-banner.png",
+        "type_project": ["Fullstack", "Frontend", "Mobile", "Web", "Design"],
+        "description": "Aplicação web e mobile (Android via Capacitor) para controle financeiro pessoal, gestão de contas, parcelamentos, objetivos com mini metas, recebimentos com descontos em folha e simulações avançadas de quitação de dívidas e encargos (juros compostos, mora, multa única e IOF). Construída com React 19, TypeScript e Firebase (Authentication, Firestore e Hosting), conta com domínio próprio (vidafinanceira.rafaelleonan.com.br), atualização em tempo real, Worker em Go para notificações de vencimento e suporte a tour guiado interativo nos modais.",
+        "post_date": "27/12/2026 17:00",
+        "images": [
+            {
+                "alt": "Tela de Dashboard",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-04-dashboard.png"
+            },
+            {
+                "alt": "Tela de Lançamentos",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-03-lancamentos.png"
+            },
+            {
+                "alt": "Tela de Simulador",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-05-simulador.png"
+            },
+            {
+                "alt": "Simulador de Plano de Quitação",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-06-simulador-plano.png"
+            },
+            {
+                "alt": "Tela de Objetivos e Mini Metas",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-07-objetivos.png"
+            },
+            {
+                "alt": "Tela de Planos de Quitação",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-08-planos.png"
+            },
+            {
+                "alt": "Versão Mobile - Dashboard",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/mobile-04-dashboard.png"
+            },
+            {
+                "alt": "Versão Mobile - Lançamentos",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/mobile-03-lancamentos.png"
+            },
+            {
+                "alt": "Tela de Boas-vindas",
+                "src": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-01-welcome.png"
+            }
+        ],
+        "external_links": [
+            {
+                "label": "Acessar aplicação",
+                "url": "https://vidafinanceira.rafaelleonan.com.br"
+            },
+            {
+                "label": "Política de Privacidade",
+                "url": "https://vidafinanceira.rafaelleonan.com.br/privacidade.html"
+            },
+            {
+                "label": "Termos de Serviço",
+                "url": "https://vidafinanceira.rafaelleonan.com.br/termos.html"
+            }
+        ],
+        "technologies": [
+            {
+                "name": "REACT",
+                "version": "19",
+                "icon_url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg"
+            },
+            {
+                "name": "TYPESCRIPT",
+                "version": "5",
+                "icon_url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg"
+            },
+            {
+                "name": "FIREBASE",
+                "version": "latest",
+                "icon_url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg"
+            },
+            {
+                "name": "CAPACITOR",
+                "version": "latest",
+                "icon_url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/capacitor/capacitor-original.svg"
+            },
+            {
+                "name": "GO",
+                "version": "latest",
+                "icon_url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg"
+            }
+        ],
+        "sections": [
+            {
+                "id": 1,
+                "title": "Sobre o projeto",
+                "order": 1,
+                "components": [
+                    {
+                        "id": 1,
+                        "type": "text",
+                        "content": "<p>O <b>Vida Financeira</b> nasceu da necessidade de ter um controle financeiro pessoal que realmente refletisse o dia a dia: recebimentos com descontos já abatidos na fonte (INSS, IRRF, plano de saúde), separação automática de VR/VA para não distorcer a renda disponível, gestão de faturas de cartão de crédito e cálculo realista de encargos em atraso.</p><p>A aplicação foi desenvolvida com <b>React 19</b>, <b>TypeScript</b> e <b>Vite</b>, empacotada para Android com <b>Capacitor</b> (com tratamento de <i>safe-area</i> mobile) e hospedada no <b>Firebase Hosting</b> com autenticação Google (OAuth 2.0) e persistência em tempo real no <b>Cloud Firestore</b>. Também conta com um worker em <b>Go</b> dedicado ao envio de alertas de vencimento.</p>"
+                    }
+                ]
+            },
+            {
+                "id": 2,
+                "title": "Por tela",
+                "order": 2,
+                "components": [
+                    {
+                        "id": 2,
+                        "type": "carousel_image_with_text",
+                        "content": {
+                            "current_index": 0,
+                            "items": [
+                                {
+                                    "id": 1,
+                                    "title": "Dashboard",
+                                    "text": "Visão geral do mês com entradas líquidas, VR/VA separado como informativo, despesas previstas/pagas e acompanhamento do saldo projetado.",
+                                    "url": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-04-dashboard.png"
+                                },
+                                {
+                                    "id": 2,
+                                    "title": "Lançamentos e Planos Consolidados",
+                                    "text": "Listagem completa de receitas, despesas, parcelamentos e recorrências sem prazo final (com projeção automática de 12+ meses e badge de alerta). Dívidas vinculadas a um Plano de Quitação ativo são consolidadas em um único card para evitar contagem dupla.",
+                                    "url": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-03-lancamentos.png"
+                                },
+                                {
+                                    "id": 3,
+                                    "title": "Simulador de Empréstimo, Cartão e Planos",
+                                    "text": "Simulação de empréstimos, limite de cartão, quitação de dívidas e metas com seleção real de entradas/saídas, feedback imediato de alocação e cálculo composto de juros, mora, multa única e IOF — incluindo o modo de pagar apenas encargos.",
+                                    "url": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-05-simulador.png"
+                                },
+                                {
+                                    "id": 4,
+                                    "title": "Objetivos e Mini Metas",
+                                    "text": "Acompanhamento de objetivos financeiros com barra de progresso segmentada por mini metas opcionais (conclusão automática ao atingir o valor ou marcação manual) e criação inline direto do modal de lançamentos.",
+                                    "url": "https://rafaelleonan.com.br/images/projects/vida-financeira/desktop-07-objetivos.png"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ],
+        "comments": []
+    },
+    {
         "id": 1,
         "slug_hash": "sistema-para-gestao-de-hospitais-a12ca2",
         "title": "SISTEMA PARA GESTÃO DE HOSPITAIS",
