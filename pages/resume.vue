@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useSeo } from '~/composables/useSeo'
@@ -9,6 +10,7 @@ import {
   generateResumePdfBlobUrl,
 } from '~/services/pdf/resumePdfGenerator'
 
+const { locale, t } = useI18n()
 const {
   data,
   profile,
@@ -26,9 +28,9 @@ const { addNotification } = useNotifications()
 const isGeneratingPdf = ref(false)
 
 const sourceLabel = computed(() => {
-  if (source.value === 'firestore') return 'Dados sincronizados em tempo real (Firestore)'
-  if (source.value === 'cache') return 'Dados em cache local (Firestore)'
-  return 'Dados locais atualizados (modo offline/fallback)'
+  if (source.value === 'firestore') return t('resume.sourceFirestore')
+  if (source.value === 'cache') return t('resume.sourceCache')
+  return t('resume.sourceFallback')
 })
 
 const sortedRecentCourses = computed(() =>
@@ -42,10 +44,10 @@ const handleDownloadPdf = async () => {
   if (isGeneratingPdf.value) return
   isGeneratingPdf.value = true
   try {
-    await downloadResumePdf(data.value)
-    addNotification('Currículo em PDF gerado e baixado com sucesso!', 'success', 5000)
+    await downloadResumePdf(data.value, locale.value)
+    addNotification(t('resume.toastPdfSuccess'), 'success', 5000)
   } catch {
-    addNotification('Não foi possível gerar o PDF neste momento.', 'error', 6000)
+    addNotification(t('resume.toastPdfError'), 'error', 6000)
   } finally {
     isGeneratingPdf.value = false
   }
@@ -55,11 +57,11 @@ const handlePreviewPdf = async () => {
   if (isGeneratingPdf.value) return
   isGeneratingPdf.value = true
   try {
-    const blobUrl = await generateResumePdfBlobUrl(data.value)
+    const blobUrl = await generateResumePdfBlobUrl(data.value, locale.value)
     window.open(blobUrl, '_blank', 'noopener,noreferrer')
     setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)
   } catch {
-    addNotification('Não foi possível abrir a pré-visualização do PDF.', 'error', 6000)
+    addNotification(t('resume.toastPreviewError'), 'error', 6000)
   } finally {
     isGeneratingPdf.value = false
   }
@@ -67,12 +69,12 @@ const handlePreviewPdf = async () => {
 
 const handleRefreshData = async () => {
   await refreshPortfolioData()
-  addNotification('Dados do currículo atualizados!', 'info', 3500)
+  addNotification(t('resume.toastRefreshed'), 'info', 3500)
 }
 
 useSeo(
-  'Resumo',
-  'Resumo profissional, trajetória, experiências, habilidades técnicas em Docker, AWS, PostgreSQL, Go, Vue.js, Flutter e currículo atualizado em PDF.',
+  computed(() => t('seo.pages.resume.title')),
+  computed(() => t('seo.pages.resume.description')),
   undefined,
   undefined,
   { pageType: 'WebPage' }
@@ -96,7 +98,7 @@ useSeo(
           @click="handleDownloadPdf"
         >
           <span class="material-icons" aria-hidden="true">download</span>
-          <span>{{ isGeneratingPdf ? 'Gerando PDF...' : 'Baixar Currículo (PDF)' }}</span>
+          <span>{{ isGeneratingPdf ? t('resume.generatingPdf') : t('resume.downloadPdf') }}</span>
         </button>
         <button
           type="button"
@@ -105,17 +107,17 @@ useSeo(
           @click="handlePreviewPdf"
         >
           <span class="material-icons" aria-hidden="true">visibility</span>
-          <span>Visualizar PDF</span>
+          <span>{{ t('resume.previewPdf') }}</span>
         </button>
         <button
           type="button"
           class="resume-btn"
           :disabled="isLoading"
-          title="Recarregar dados do Firestore"
+          :title="t('resume.refreshTitle')"
           @click="handleRefreshData"
         >
           <span class="material-icons" aria-hidden="true">refresh</span>
-          <span>Atualizar</span>
+          <span>{{ t('resume.refresh') }}</span>
         </button>
       </div>
     </div>
@@ -150,12 +152,12 @@ useSeo(
 
       <div class="resume-sheet__body">
         <section class="resume-block">
-          <h2 class="resume-block__title">Resumo Profissional</h2>
+          <h2 class="resume-block__title">{{ t('resume.sectionSummary') }}</h2>
           <p class="resume-block__text">{{ profile.resumeSummary || profile.bio }}</p>
         </section>
 
         <section class="resume-block">
-          <h2 class="resume-block__title">Experiência Profissional</h2>
+          <h2 class="resume-block__title">{{ t('resume.sectionExperience') }}</h2>
           <div class="resume-list">
             <div v-for="exp in experiences" :key="exp.id" class="resume-item">
               <div class="resume-item__header">
@@ -180,7 +182,7 @@ useSeo(
         </section>
 
         <section class="resume-block">
-          <h2 class="resume-block__title">Habilidades Técnicas</h2>
+          <h2 class="resume-block__title">{{ t('resume.sectionSkills') }}</h2>
           <div class="resume-skills-grid">
             <div v-for="cat in technologies.slice(0, 6)" :key="cat.title" class="resume-skill-group">
               <h3>{{ cat.title }}</h3>
@@ -190,7 +192,7 @@ useSeo(
         </section>
 
         <section class="resume-block">
-          <h2 class="resume-block__title">Projetos em Destaque</h2>
+          <h2 class="resume-block__title">{{ t('resume.sectionProjects') }}</h2>
           <div class="resume-projects-grid">
             <nuxt-link
               v-for="project in projects.slice(0, 4)"
@@ -210,7 +212,7 @@ useSeo(
         </section>
 
         <section class="resume-block">
-          <h2 class="resume-block__title">Formação Acadêmica</h2>
+          <h2 class="resume-block__title">{{ t('resume.sectionEducation') }}</h2>
           <div class="resume-list">
             <div v-for="edu in education" :key="edu.id" class="resume-item resume-item--compact">
               <div class="resume-item__header">
@@ -228,8 +230,8 @@ useSeo(
 
         <section class="resume-block">
           <div class="resume-block__header">
-            <h2 class="resume-block__title">Certificações Recentes ({{ courses.length }} no total)</h2>
-            <nuxt-link to="/certifications" class="resume-block__more">Ver todas →</nuxt-link>
+            <h2 class="resume-block__title">{{ t('resume.sectionCourses', { count: courses.length }) }}</h2>
+            <nuxt-link to="/certifications" class="resume-block__more">{{ t('common.viewAllFemale') }} →</nuxt-link>
           </div>
           <ul class="resume-courses-list">
             <li v-for="course in sortedRecentCourses" :key="course.id">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from '~/composables/useI18n'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useNotifications } from '~/composables/useNotifications'
 import { useOptionsImage } from '~/composables/useOptionsImage'
@@ -15,6 +16,7 @@ import type {
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const useOptImage = useOptionsImage()
 const { addNotification } = useNotifications()
 const { projects, isLoading, isLoaded, loadPortfolioData, getProjectBySlug } = usePortfolioData()
@@ -156,9 +158,11 @@ const isLongLinkLabel = (label: string): boolean => label.trim().length > 16
 const projectArchitectureSummary = computed(() => {
   if (!project.value) return ''
   if (project.value.architectureSummary) return project.value.architectureSummary
-  const techNames = project.value.technologies.map((t) => t.name).join(', ')
-  const categories = project.value.type_project.join(' • ')
-  return `Aplicação categorizada em ${categories}, construída com ${techNames}.`
+  const techNames = project.value.technologies.map((item) => item.name).join(', ')
+  const categories = project.value.type_project
+    .map((cat) => t(`projects.categories.${cat}`))
+    .join(' • ')
+  return t('projectDetail.architectureFallback', { categories, technologies: techNames })
 })
 
 const projectJsonLd = computed(() => {
@@ -187,8 +191,8 @@ const projectJsonLd = computed(() => {
 })
 
 useSeo(
-  computed(() => project.value?.title ?? 'Projeto não encontrado'),
-  computed(() => project.value?.description ?? 'Detalhes de projeto do portfólio de Rafael Leonan.'),
+  computed(() => project.value?.title ?? t('projectDetail.notFoundSeoTitle')),
+  computed(() => project.value?.description ?? t('projectDetail.notFoundSeoDesc')),
   computed(
     () =>
       project.value?.card_banner ||
@@ -305,9 +309,9 @@ const copyText = async (copyContent: string) => {
       document.execCommand('copy')
       document.body.removeChild(textarea)
     }
-    addNotification('Comando copiado para a área de transferência!', 'success', 4000)
+    addNotification(t('projectDetail.copySuccess'), 'success', 4000)
   } catch {
-    addNotification('Não foi possível copiar automaticamente.', 'error', 4000)
+    addNotification(t('projectDetail.copyError'), 'error', 4000)
   }
 }
 
@@ -343,14 +347,14 @@ const handleGoBack = () => {
     <section v-else-if="!project" class="section">
       <div class="project-not-found">
         <span class="material-icons project-not-found__icon" aria-hidden="true">search_off</span>
-        <h1 class="project-not-found__title">Projeto não encontrado (404)</h1>
+        <h1 class="project-not-found__title">{{ t('projectDetail.notFoundTitle') }}</h1>
         <p class="project-not-found__desc">
-          Não encontramos nenhum projeto com o identificador
-          <code>{{ slug }}</code>. Ele pode ter sido renomeado ou removido.
+          {{ t('projectDetail.notFoundDescBefore') }}
+          <code>{{ slug }}</code>{{ t('projectDetail.notFoundDescAfter') }}
         </p>
         <div class="project-not-found__actions">
-          <nuxt-link to="/projects" class="btn btn--sm">Ver todos os projetos</nuxt-link>
-          <nuxt-link to="/" class="btn btn--sm">Voltar ao início</nuxt-link>
+          <nuxt-link to="/projects" class="btn btn--sm">{{ t('projectDetail.allProjects') }}</nuxt-link>
+          <nuxt-link to="/" class="btn btn--sm">{{ t('projectDetail.backHome') }}</nuxt-link>
         </div>
       </div>
     </section>
@@ -362,17 +366,17 @@ const handleGoBack = () => {
           <div class="project-hero__top">
             <button type="button" class="project-hero__back" @click="handleGoBack">
               <span class="material-icons" aria-hidden="true">arrow_back</span>
-              Voltar
+              {{ t('common.back') }}
             </button>
             <h1 class="project-hero__title">{{ project.title }}</h1>
           </div>
 
           <div class="project-hero__meta">
             <span v-for="category in project.type_project" :key="category" class="project-hero__pill">
-              {{ category }}
+              {{ t(`projects.categories.${category}`) }}
             </span>
             <span v-if="project.post_date" class="project-hero__date">
-              Publicado em {{ project.post_date }}
+              {{ t('projectDetail.publishedAt', { date: project.post_date }) }}
             </span>
           </div>
 
@@ -388,7 +392,7 @@ const handleGoBack = () => {
             >
               <span class="project-hero__links-toggle-label">
                 <span class="material-icons" aria-hidden="true">link</span>
-                <span>Ver links ({{ project.external_links.length }})</span>
+                <span>{{ t('projectDetail.viewLinks', { count: project.external_links.length }) }}</span>
               </span>
               <span class="material-icons project-hero__links-arrow" aria-hidden="true">
                 expand_more
@@ -438,7 +442,7 @@ const handleGoBack = () => {
 
       <!-- Galeria interativa com proporção fixa (CLS zero) e swipe/scroll no mobile -->
       <section v-if="galleryImages.length > 0 && currentGalleryImage" class="section">
-        <h2 class="title-content"># Galeria do projeto</h2>
+        <h2 class="title-content">{{ t('projectDetail.galleryHeading') }}</h2>
         <div class="project-gallery">
           <div
             class="project-gallery__stage"
@@ -451,7 +455,7 @@ const handleGoBack = () => {
               v-if="galleryImages.length > 1"
               type="button"
               class="project-gallery__nav project-gallery__nav--prev"
-              aria-label="Imagem anterior da galeria"
+              :aria-label="t('projectDetail.prevGalleryAria')"
               @click="prevGalleryImage"
             >
               <span class="material-icons">chevron_left</span>
@@ -470,8 +474,8 @@ const handleGoBack = () => {
             <button
               type="button"
               class="image-zoom-trigger"
-              aria-label="Ampliar imagem da galeria"
-              title="Ampliar imagem"
+              :aria-label="t('projectDetail.zoomGalleryAria')"
+              :title="t('common.zoomImage')"
               @click.stop="handleStageImageClick"
             >
               <span class="material-icons" aria-hidden="true">zoom_in</span>
@@ -480,7 +484,7 @@ const handleGoBack = () => {
               v-if="galleryImages.length > 1"
               type="button"
               class="project-gallery__nav project-gallery__nav--next"
-              aria-label="Próxima imagem da galeria"
+              :aria-label="t('projectDetail.nextGalleryAria')"
               @click="nextGalleryImage"
             >
               <span class="material-icons">chevron_right</span>
@@ -488,7 +492,14 @@ const handleGoBack = () => {
           </div>
           <div class="project-gallery__caption">
             <span>{{ currentGalleryImage.alt }}</span>
-            <span>{{ activeGalleryIndex + 1 }} / {{ galleryImages.length }} (toque ou arraste para navegar)</span>
+            <span>
+              {{
+                t('projectDetail.galleryHint', {
+                  current: activeGalleryIndex + 1,
+                  total: galleryImages.length,
+                })
+              }}
+            </span>
           </div>
           <div v-if="galleryImages.length > 1" class="project-gallery__thumbs">
             <button
@@ -497,7 +508,7 @@ const handleGoBack = () => {
               type="button"
               class="project-gallery__thumb"
               :class="{ 'is-active': imgIdx === activeGalleryIndex }"
-              :aria-label="`Selecionar imagem ${img.alt}`"
+              :aria-label="t('projectDetail.selectImageAria', { alt: img.alt })"
               @click="selectGalleryImage(imgIdx)"
             >
               <img :src="img.src" :alt="img.alt" loading="lazy" decoding="async" />
@@ -511,7 +522,7 @@ const handleGoBack = () => {
         <div class="project-architecture">
           <h2>
             <span class="material-icons" aria-hidden="true">architecture</span>
-            Arquitetura &amp; Resumo Técnico
+            {{ t('projectDetail.architectureHeading') }}
           </h2>
           <p>{{ projectArchitectureSummary }}</p>
         </div>
@@ -556,8 +567,8 @@ const handleGoBack = () => {
                       <button
                         type="button"
                         class="image-zoom-trigger"
-                        aria-label="Ampliar imagem"
-                        title="Ampliar imagem"
+                        :aria-label="t('common.zoomImage')"
+                        :title="t('common.zoomImage')"
                         @click="openScreenCarouselLightbox(component.content as ComponentCarousel, iKey)"
                       >
                         <span class="material-icons" aria-hidden="true">zoom_in</span>
@@ -580,7 +591,7 @@ const handleGoBack = () => {
               <button
                 type="button"
                 class="btn-prev"
-                aria-label="Slide anterior"
+                :aria-label="t('projectDetail.prevSlideAria')"
                 @click="showPrevSlide(component.id, component.content)"
               >
                 <i class="material-icons">arrow_left</i>
@@ -590,7 +601,7 @@ const handleGoBack = () => {
                 :key="`pointer-carousel-${pKey}`"
                 type="button"
                 class="pointer"
-                :aria-label="`Ir para o slide ${pKey + 1}`"
+                :aria-label="t('projectDetail.goToSlideAria', { index: pKey + 1 })"
                 :class="
                   getPointerClass(
                     getCarouselIndex(component.id, component.content),
@@ -603,7 +614,7 @@ const handleGoBack = () => {
               <button
                 type="button"
                 class="btn-next"
-                aria-label="Próximo slide"
+                :aria-label="t('projectDetail.nextSlideAria')"
                 @click="showNextSlide(component.id, component.content)"
               >
                 <i class="material-icons">arrow_right</i>
@@ -635,7 +646,7 @@ const handleGoBack = () => {
                     class="instruction-code"
                     role="button"
                     tabindex="0"
-                    :aria-label="`Copiar comando ${inst.content}`"
+                    :aria-label="t('projectDetail.copyCommandAria', { command: inst.content })"
                     @click="copyText(inst.content)"
                     @keydown.enter="copyText(inst.content)"
                   >
@@ -654,8 +665,8 @@ const handleGoBack = () => {
                     <button
                       type="button"
                       class="image-zoom-trigger"
-                      aria-label="Ampliar imagem"
-                      title="Ampliar imagem"
+                      :aria-label="t('common.zoomImage')"
+                      :title="t('common.zoomImage')"
                       @click="useOptImage.openModal(inst.content, inst.title)"
                     >
                       <span class="material-icons" aria-hidden="true">zoom_in</span>
@@ -706,13 +717,13 @@ const handleGoBack = () => {
 
       <!-- Navegação entre projetos -->
       <section v-if="prevProject || nextProject" class="section">
-        <nav class="project-pager" aria-label="Navegar entre projetos">
+        <nav class="project-pager" :aria-label="t('projectDetail.pagerAria')">
           <nuxt-link
             v-if="prevProject"
             :to="`/projects/${prevProject.slug_hash}`"
             class="project-pager__link"
           >
-            <span>← Projeto anterior</span>
+            <span>{{ t('projectDetail.prevProject') }}</span>
             <strong>{{ prevProject.title }}</strong>
           </nuxt-link>
           <nuxt-link
@@ -720,7 +731,7 @@ const handleGoBack = () => {
             :to="`/projects/${nextProject.slug_hash}`"
             class="project-pager__link project-pager__link--next"
           >
-            <span>Próximo projeto →</span>
+            <span>{{ t('projectDetail.nextProject') }}</span>
             <strong>{{ nextProject.title }}</strong>
           </nuxt-link>
         </nav>

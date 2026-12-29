@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import { useConsent } from '~/composables/useConsent'
+import { useI18n } from '~/composables/useI18n'
 
 const { visualizeConsent, toggleConsent } = useConsent()
+const { t } = useI18n()
 const currentYear = new Date().getFullYear()
 </script>
 
@@ -12,33 +14,34 @@ const currentYear = new Date().getFullYear()
         <nuxt-link
           to="/"
           class="footer__logo"
-          aria-label="Página inicial - Rafael Leonan"
+          :aria-label="t('common.homeAriaLabel')"
         >
           <BrandLogo :size="30" surface="dark" interactive />
         </nuxt-link>
         <span>© 2024 <span aria-hidden="true">•</span> {{ currentYear }} | Rafael Leonan</span>
         <span class="footer__domain">rafaelleonan.com.br</span>
       </div>
-      <nav class="footer__nav" aria-label="Navegação do rodapé">
-        <nuxt-link to="/projects">Projetos</nuxt-link>
+      <nav class="footer__nav" :aria-label="t('nav.footerAria')">
+        <nuxt-link to="/projects">{{ t('nav.projects') }}</nuxt-link>
         <span aria-hidden="true">•</span>
-        <nuxt-link to="/certifications">Certificações</nuxt-link>
+        <nuxt-link to="/certifications">{{ t('nav.certifications') }}</nuxt-link>
         <span aria-hidden="true">•</span>
-        <nuxt-link to="/resume">Resumo</nuxt-link>
+        <nuxt-link to="/resume">{{ t('nav.resume') }}</nuxt-link>
         <span aria-hidden="true">•</span>
-        <nuxt-link to="/about">Sobre mim</nuxt-link>
+        <nuxt-link to="/about">{{ t('nav.about') }}</nuxt-link>
       </nav>
+      <LanguageSwitcher variant="footer" />
       <div class="footer__links">
-        <nuxt-link to="/privacy">Política de Privacidade</nuxt-link>
+        <nuxt-link to="/privacy">{{ t('nav.privacy') }}</nuxt-link>
         <span aria-hidden="true">•</span>
-        <nuxt-link to="/terms">Termos de Uso</nuxt-link>
+        <nuxt-link to="/terms">{{ t('nav.terms') }}</nuxt-link>
         <span aria-hidden="true">•</span>
         <button
           type="button"
           class="footer__action"
           @click="toggleConsent(!visualizeConsent)"
         >
-          Gerenciar Privacidade
+          {{ t('nav.managePrivacy') }}
         </button>
       </div>
     </div>

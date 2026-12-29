@@ -1,13 +1,16 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from '~/composables/useI18n'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useSeo } from '~/composables/useSeo'
 import type { BadgeCategory, Project, ProjectTechnology } from '~/types/portfolio'
 
+const { t } = useI18n()
+
 useSeo(
-  'Projetos',
-  'Explore meus principais projetos desenvolvidos: APIs RESTful, aplicações web, mobile e soluções full stack com Vue.js, Nuxt, Go, Flutter e Docker.',
+  computed(() => t('seo.pages.projects.title')),
+  computed(() => t('seo.pages.projects.description')),
   undefined,
   undefined,
   { pageType: 'CollectionPage' }
@@ -198,20 +201,37 @@ const computedProjects = computed<Project[]>(() => {
   return list
 })
 
+const PROJECT_TYPE_OPTIONS = [
+  'Frontend',
+  'Mobile',
+  'Desktop',
+  'Web',
+  'Backend',
+  'API RESTful',
+  'Fullstack',
+  'Design',
+] as const
+
+const getProjectTypeLabel = (canonical: string): string => {
+  const matched = PROJECT_TYPE_OPTIONS.find((opt) => opt.toUpperCase() === canonical.toUpperCase())
+  const key = matched ?? canonical
+  return t(`projects.categories.${key}`)
+}
+
 const placeholderSelectTypeProject = computed((): string => {
-  if (filterProjectTypeSelected.value.length === 0) return 'TAGS'
+  if (filterProjectTypeSelected.value.length === 0) return t('projects.tagsPlaceholder')
   if (filterProjectTypeSelected.value.length < 3) {
-    return filterProjectTypeSelected.value.join(', ')
+    return filterProjectTypeSelected.value.map((val) => getProjectTypeLabel(val).toUpperCase()).join(', ')
   }
-  return `${filterProjectTypeSelected.value.length} tags selecionadas...`
+  return t('projects.tagsSelected', { count: filterProjectTypeSelected.value.length })
 })
 
 const placeholderSelectTechnology = computed((): string => {
-  if (filterProjectTechSelected.value.length === 0) return 'LINGUAGEM/FRAMEWORK'
+  if (filterProjectTechSelected.value.length === 0) return t('projects.techPlaceholder')
   if (filterProjectTechSelected.value.length < 3) {
     return filterProjectTechSelected.value.join(', ')
   }
-  return `${filterProjectTechSelected.value.length} techs selecionadas...`
+  return t('projects.techSelected', { count: filterProjectTechSelected.value.length })
 })
 
 const clearFilterProjectType = () => {
@@ -226,18 +246,11 @@ const clearFilterTechnologies = () => {
 
 const listProjectTypesSearch = computed((): string[] => {
   const value = searchProjectType.value.trim().toLowerCase()
-  const listProjectTypes = [
-    'Frontend',
-    'Mobile',
-    'Desktop',
-    'Web',
-    'Backend',
-    'API RESTful',
-    'Fullstack',
-    'Design',
-  ]
+  const listProjectTypes = [...PROJECT_TYPE_OPTIONS]
   if (!value) return listProjectTypes
-  return listProjectTypes.filter((f) => f.toLowerCase().includes(value))
+  return listProjectTypes.filter(
+    (f) => f.toLowerCase().includes(value) || getProjectTypeLabel(f).toLowerCase().includes(value)
+  )
 })
 
 const listTechnologiesSearch = computed((): BadgeCategory[] => {
@@ -281,7 +294,7 @@ onUnmounted(() => {
 
 <template>
   <section class="section">
-    <h1 class="title-sm" v-intersect="'fade-in-left'">MEUS PROJETOS</h1>
+    <h1 class="title-sm" v-intersect="'fade-in-left'">{{ t('projects.heading') }}</h1>
 
     <div class="form-filters mt-1">
       <div class="form-filter col-4" v-intersect="'fade-in-left'">
@@ -289,8 +302,8 @@ onUnmounted(() => {
           v-model="filterProjectName"
           type="text"
           class="form-input"
-          placeholder="NOME OU DESCRIÇÃO DO PROJETO"
-          aria-label="Filtrar projetos por nome ou descrição"
+          :placeholder="t('projects.searchPlaceholder')"
+          :aria-label="t('projects.searchAria')"
         />
       </div>
 
@@ -302,13 +315,13 @@ onUnmounted(() => {
               type="text"
               :placeholder="placeholderSelectTypeProject"
               class="input"
-              aria-label="Filtrar por tags de projeto"
+              :aria-label="t('projects.tagsAria')"
             />
             <span
               v-if="(filterProjectTypeSelected.length > 0 || searchProjectType.length > 0) && !isOpen"
               class="material-icons clear-all"
               role="button"
-              aria-label="Limpar tags selecionadas"
+              :aria-label="t('projects.clearTagsAria')"
               @click.stop="clearFilterProjectType"
             >
               close
@@ -325,16 +338,18 @@ onUnmounted(() => {
                   class="option"
                   :class="{
                     selected: filterProjectTypeSelected.includes(option.toUpperCase()),
-                    searched: searchProjectType.toUpperCase() === option.toUpperCase(),
+                    searched:
+                      searchProjectType.toUpperCase() === option.toUpperCase() ||
+                      searchProjectType.toUpperCase() === getProjectTypeLabel(option).toUpperCase(),
                   }"
                   @click="toggleOptionSelectTypeProject(option)"
                 >
-                  {{ option }}
+                  {{ getProjectTypeLabel(option) }}
                   <span class="material-icons remove">close</span>
                 </div>
               </li>
             </template>
-            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
+            <li v-else class="not-found-results">{{ t('common.noResults') }}</li>
           </ul>
         </div>
       </div>
@@ -347,13 +362,13 @@ onUnmounted(() => {
               type="text"
               :placeholder="placeholderSelectTechnology"
               class="input"
-              aria-label="Filtrar por linguagem ou framework"
+              :aria-label="t('projects.techAria')"
             />
             <span
               v-if="(filterProjectTechSelected.length > 0 || searchTechnology.length > 0) && !isOpenTwo"
               class="material-icons clear-all"
               role="button"
-              aria-label="Limpar tecnologias selecionadas"
+              :aria-label="t('projects.clearTechAria')"
               @click.stop="clearFilterTechnologies"
             >
               close
@@ -384,7 +399,7 @@ onUnmounted(() => {
                 </div>
               </li>
             </template>
-            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
+            <li v-else class="not-found-results">{{ t('common.noResults') }}</li>
           </ul>
         </div>
       </div>
@@ -397,7 +412,7 @@ onUnmounted(() => {
         class="card-project mt-4"
         tabindex="0"
         role="link"
-        :aria-label="`Abrir detalhes do projeto ${project.title}`"
+        :aria-label="t('projects.openDetailsAria', { title: project.title })"
         v-intersect="'fade-in-bottom'"
         @click="goToProject(project.slug_hash)"
         @keydown.enter="goToProject(project.slug_hash)"
@@ -435,7 +450,7 @@ onUnmounted(() => {
               v-if="project.images.length > 1"
               class="btn-prev material-icons"
               role="button"
-              aria-label="Imagem anterior"
+              :aria-label="t('projects.prevImageAria')"
               @click.stop="showPrevSlide(project)"
             >
               arrow_back_ios
@@ -444,7 +459,7 @@ onUnmounted(() => {
               v-if="project.images.length > 1"
               class="btn-next material-icons"
               role="button"
-              aria-label="Próxima imagem"
+              :aria-label="t('projects.nextImageAria')"
               @click.stop="showNextSlide(project)"
             >
               arrow_forward_ios
@@ -457,7 +472,7 @@ onUnmounted(() => {
             <span class="title">{{ project.title }}</span>
             <nuxt-link
               :to="`/projects/${project.slug_hash}`"
-              aria-label="Ver detalhes do projeto"
+              :aria-label="t('projects.viewDetailsAria')"
               @click.stop
             >
               <i class="material-icons">open_in_new</i>
@@ -495,20 +510,24 @@ onUnmounted(() => {
       "
       class="not-found-projects mt-3"
     >
-      Nenhum resultado encontrado para os filtros aplicados
+      {{ t('projects.emptyFiltered') }}
       <div v-if="filterProjectName.length > 0" class="item-not-found">
-        NOME DO PROJETO: {{ filterProjectName }}
+        {{ t('projects.filterLabelName', { value: filterProjectName }) }}
       </div>
       <div v-if="filterProjectTechSelected.length > 0" class="item-not-found">
-        TECNOLOGIAS: {{ filterProjectTechSelected.join(', ') }}
+        {{ t('projects.filterLabelTech', { value: filterProjectTechSelected.join(', ') }) }}
       </div>
       <div v-if="filterProjectTypeSelected.length > 0" class="item-not-found">
-        TAGS: {{ filterProjectTypeSelected.join(', ') }}
+        {{
+          t('projects.filterLabelTags', {
+            value: filterProjectTypeSelected.map((val) => getProjectTypeLabel(val)).join(', '),
+          })
+        }}
       </div>
     </div>
 
     <div v-else class="not-found-projects mt-3">
-      Nenhum projeto encontrado...
+      {{ t('projects.emptyDefault') }}
     </div>
   </section>
 </template>

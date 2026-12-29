@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   src: string
@@ -36,7 +39,7 @@ const onError = () => {
     <div v-if="isLoading" class="spinner" aria-hidden="true"></div>
     <img
       :src="hasError ? fallbackImage : props.src"
-      :alt="hasError ? 'Imagem não carregada' : (props.alt || '')"
+      :alt="hasError ? t('common.imageNotLoaded') : (props.alt || '')"
       :class="props.classImage"
       loading="lazy"
       decoding="async"

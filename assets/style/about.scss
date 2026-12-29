@@ -90,7 +90,8 @@
         &.item-options {
           transition: all 250ms;
           left: 0;
-          right: 0;
+          min-width: 100%;
+          width: max-content;
           top: 15px;
           z-index: -1;
           position: absolute;
@@ -103,11 +104,12 @@
             min-height: 30px;
             transition: all 250ms;
             width: 100%;
-            padding: 4px 6px;
+            padding: 4px 10px;
             display: flex;
             justify-content: start;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
             background-color: var(--bg-solid-input-1);
             color: var(--color-solid-input-1);
             box-shadow: 1px 1px 2px var(--bs-solid-blue-1);
@@ -492,10 +494,16 @@
 
   .actions-form {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
     width: 100%;
+
+    button {
+      flex: 1 1 130px;
+      min-width: 0;
+    }
   }
 }
 

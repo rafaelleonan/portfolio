@@ -245,6 +245,10 @@
       height: 100%;
       overflow: hidden;
       font-size: $rl-app-desktop-fs-sm;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
     }
   }
 
@@ -312,6 +316,10 @@
         .title {
           font-size: 15px;
         }
+      }
+
+      .text-resume {
+        -webkit-line-clamp: 4;
       }
     }
   }

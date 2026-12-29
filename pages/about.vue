@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Modal from '~/components/Modal.vue'
 import { useConsent } from '~/composables/useConsent'
 import { useFirebase } from '~/composables/useFirebase'
+import { useI18n } from '~/composables/useI18n'
 import { useModal } from '~/composables/useModal'
 import { useNotifications } from '~/composables/useNotifications'
 import { useOptionsImage } from '~/composables/useOptionsImage'
@@ -15,6 +16,7 @@ import {
 } from '~/services/firebase/portfolioService'
 import type { SoftSkill, SoftSkillFeedback } from '~/types/portfolio'
 
+const { t } = useI18n()
 const { db, auth } = useFirebase()
 const {
   hasFeedbackConsent,
@@ -63,9 +65,9 @@ const copyText = async (message: string, label: string) => {
       document.execCommand('copy')
       document.body.removeChild(tempInput)
     }
-    addNotification(`${label} copiado para a área de transferência!`, 'success', 5000)
+    addNotification(t('about.toastCopied', { label }), 'success', 5000)
   } catch {
-    addNotification(`Não foi possível copiar ${label}.`, 'error', 5000)
+    addNotification(t('about.toastCopyError', { label }), 'error', 5000)
   }
 }
 
@@ -140,11 +142,7 @@ const closeModalContact = () => {
 
 const handleAuthorizeFormCookies = () => {
   acceptFeedbackConsent()
-  addNotification(
-    'Cookies de formulários e feedbacks autorizados! Agora você já pode enviar.',
-    'success',
-    5000
-  )
+  addNotification(t('about.toastCookiesAuthorized'), 'success', 5000)
 }
 
 const handleOpenPrivacyBanner = () => {
@@ -155,26 +153,22 @@ const handleOpenPrivacyBanner = () => {
 const sendMessage = async () => {
   // Guarda de segurança: valida novamente no submit mesmo se o disabled for removido via DevTools
   if (!canSubmitForms()) {
-    addNotification(
-      'Envio bloqueado: autorize os cookies de formulários nas preferências de privacidade antes de enviar sua mensagem.',
-      'warning',
-      8000
-    )
+    addNotification(t('about.toastContactBlocked'), 'warning', 8000)
     return
   }
 
   if (!formName.value.trim()) {
-    addNotification('Informe o campo de nome!', 'error', 5000)
+    addNotification(t('about.toastNameRequired'), 'error', 5000)
     return
   }
 
   if (!formContact.value.trim()) {
-    addNotification('Informe o campo de contato!', 'error', 5000)
+    addNotification(t('about.toastContactRequired'), 'error', 5000)
     return
   }
 
   if (!formDescription.value.trim()) {
-    addNotification('Informe o campo de motivo!', 'error', 5000)
+    addNotification(t('about.toastReasonRequired'), 'error', 5000)
     return
   }
 
@@ -189,14 +183,10 @@ const sendMessage = async () => {
       ...telemetry,
     })
 
-    addNotification('Mensagem recebida com sucesso!', 'success', 8000)
+    addNotification(t('about.toastMessageSuccess'), 'success', 8000)
     closeModalContact()
   } catch {
-    addNotification(
-      'Serviço de envio indisponível no momento. Você pode entrar em contato direto por e-mail ou WhatsApp.',
-      'warning',
-      9000
-    )
+    addNotification(t('about.toastMessageUnavailable'), 'warning', 9000)
   } finally {
     sendingForm.value = false
   }
@@ -262,21 +252,17 @@ const loadFeedbacks = async () => {
 const sendFeedbackSoftSkill = async () => {
   // Guarda de segurança: valida novamente no submit mesmo se o disabled for removido via DevTools
   if (!canSubmitForms()) {
-    addNotification(
-      'Envio bloqueado: autorize os cookies de formulários nas preferências de privacidade antes de enviar seu feedback.',
-      'warning',
-      8000
-    )
+    addNotification(t('about.toastFeedbackBlocked'), 'warning', 8000)
     return
   }
 
   if (!formName.value.trim()) {
-    addNotification('Informe o campo de nome!', 'error', 5000)
+    addNotification(t('about.toastNameRequired'), 'error', 5000)
     return
   }
 
   if (!formContact.value.trim()) {
-    addNotification('Informe o campo de contato!', 'error', 5000)
+    addNotification(t('about.toastContactRequired'), 'error', 5000)
     return
   }
 
@@ -298,14 +284,10 @@ const sendFeedbackSoftSkill = async () => {
     })
 
     await loadFeedbacks()
-    addNotification('Feedback recebido com sucesso!', 'success', 8000)
+    addNotification(t('about.toastFeedbackSuccess'), 'success', 8000)
     closeModalSoftSkillsAndFeedbacks()
   } catch {
-    addNotification(
-      'Não foi possível enviar o feedback no momento. Tente novamente mais tarde.',
-      'warning',
-      9000
-    )
+    addNotification(t('about.toastFeedbackError'), 'warning', 9000)
   } finally {
     sendingFormSoftSkill.value = false
   }
@@ -321,8 +303,8 @@ onMounted(async () => {
 })
 
 useSeo(
-  'Sobre mim',
-  'Conheça minha trajetória como desenvolvedor full stack, formação acadêmica na Unifametro, experiência na Fix Pay e stack técnica completa.',
+  computed(() => t('seo.pages.about.title')),
+  computed(() => t('seo.pages.about.description')),
   undefined,
   undefined,
   { pageType: 'AboutPage' }
@@ -334,7 +316,7 @@ useSeo(
     <section class="section">
       <div class="about-me">
         <div class="header-about-me">
-          <img :src="profile.photoUrl" :alt="`Foto de ${profile.name}`" v-intersect="'fade-in-left'" />
+          <img :src="profile.photoUrl" :alt="t('about.photoAlt', { name: profile.name })" v-intersect="'fade-in-left'" />
           <div class="d-flex d-flex--column d-flex--justify-center d-flex--gap-8px" v-intersect="'fade-in-left'">
             <h1 class="title-about-me">{{ profile.name }}</h1>
             <span class="subtitle-about-me">{{ profile.role }}</span>
@@ -346,17 +328,17 @@ useSeo(
             <span class="material-icons" aria-hidden="true">call</span>
             <span>{{ profile.phone }}</span>
             <ul class="item-options">
-              <li class="item-option" @click="copyText(profile.phone, 'Celular')">
+              <li class="item-option" @click="copyText(profile.phone, t('about.phoneLabel'))">
                 <span class="material-icons" aria-hidden="true">content_copy</span>
-                COPIAR
+                {{ t('about.actionCopy') }}
               </li>
               <li class="item-option" @click="callPhone">
                 <span class="material-icons" aria-hidden="true">phone_in_talk</span>
-                LIGAR
+                {{ t('about.actionCall') }}
               </li>
               <li class="item-option" @click="sendWhatsapp">
                 <span class="material-icons" aria-hidden="true">sms</span>
-                MSG. WHATSAPP
+                {{ t('about.actionWhatsapp') }}
               </li>
             </ul>
           </div>
@@ -365,13 +347,13 @@ useSeo(
             <span class="material-icons" aria-hidden="true">alternate_email</span>
             <span>{{ profile.email }}</span>
             <ul class="item-options">
-              <li class="item-option" @click="copyText(profile.email, 'E-mail')">
+              <li class="item-option" @click="copyText(profile.email, t('about.emailLabel'))">
                 <span class="material-icons" aria-hidden="true">content_copy</span>
-                COPIAR
+                {{ t('about.actionCopy') }}
               </li>
               <li class="item-option" @click="sendEmail">
                 <span class="material-icons" aria-hidden="true">send</span>
-                MENSAGEM
+                {{ t('about.actionMessage') }}
               </li>
             </ul>
           </div>
@@ -390,17 +372,7 @@ useSeo(
         </div>
 
         <p class="text-about-me mt-2" v-intersect="{ class: 'fade-in-left', delay: 100 }">
-          Sou desenvolvedor full stack com experiência em desenvolvimento de aplicações back-end:
-          <b class="text--weight-700">APIs RESTful</b>,
-          <b class="text--weight-700">serviços agendados (Cron Service)</b>,
-          <b class="text--weight-700">Webhooks</b> e serviços de mensageria
-          <b class="text--weight-700">Kafka</b> e <b class="text--weight-700">AWS SQS</b>, além de
-          aplicações front-end mobile, web e desktop. Tenho conhecimento em armazenamento e leitura
-          de dados com AWS S3 e Firebase Firestore, além de bancos de dados relacionais como
-          <b class="text--weight-700">MySQL</b> e <b class="text--weight-700">PostgreSQL</b>.
-          Possuo experiência com <b class="text--weight-700">Firebase Authentication</b>,
-          <b class="text--weight-700">Storage</b> e
-          <b class="text--weight-700">Docker/Docker Compose</b> em projetos pessoais.
+          {{ profile.bio }}
         </p>
       </div>
     </section>
@@ -416,7 +388,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'experiences')"
           />
           <label for="accordion-experiences" class="accordion__label">
-            <span class="title-sm">EXPERIÊNCIA PROFISSIONAL</span>
+            <span class="title-sm">{{ t('about.accordionExperiences') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -453,7 +425,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'academic')"
           />
           <label for="accordion-formacao" class="accordion__label">
-            <span class="title-sm">FORMAÇÃO</span>
+            <span class="title-sm">{{ t('about.accordionEducation') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -477,8 +449,8 @@ useSeo(
                   <button
                     type="button"
                     class="image-zoom-trigger"
-                    :aria-label="`Ampliar diploma ${form.title}`"
-                    title="Ampliar diploma"
+                    :aria-label="t('about.zoomDiplomaAria', { title: form.title })"
+                    :title="t('about.zoomDiplomaTitle')"
                     @click="
                       useOptImage.openModal(
                         form.image,
@@ -513,7 +485,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'stack_current')"
           />
           <label for="accordion-stack-current" class="accordion__label">
-            <span class="title-sm">STACK ATUAL</span>
+            <span class="title-sm">{{ t('about.accordionStackCurrent') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -551,7 +523,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'soft_skills')"
           />
           <label for="accordion-soft-skills" class="accordion__label">
-            <span class="title-sm">SOFT SKILLS</span>
+            <span class="title-sm">{{ t('about.accordionSoftSkills') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -596,36 +568,35 @@ useSeo(
                     </div>
                     <div class="inputs">
                       <label for="fb-name">
-                        <span>NOME</span>
+                        <span>{{ t('about.fieldName') }}</span>
                         <input id="fb-name" v-model="formName" type="text" name="fb-name" required />
                       </label>
                       <label for="fb-cargo">
-                        <span>CARGO (opcional)</span>
+                        <span>{{ t('about.fieldRole') }}</span>
                         <input
                           id="fb-cargo"
                           v-model="formCargo"
                           type="text"
                           name="fb-cargo"
-                          placeholder="Ex: Product Owner, Tech Lead, Dev..."
+                          :placeholder="t('about.fieldRolePlaceholder')"
                         />
                       </label>
                       <label for="fb-contact">
-                        <span>CONTATO (E-MAIL/TELEFONE/LINK)</span>
+                        <span>{{ t('about.fieldContact') }}</span>
                         <input id="fb-contact" v-model="formContact" type="text" name="fb-contact" required />
                       </label>
                       <label for="fb-description">
-                        <span>FEEDBACK (opcional)</span>
+                        <span>{{ t('about.fieldFeedback') }}</span>
                         <textarea id="fb-description" v-model="formDescription" rows="2" name="fb-description" />
                       </label>
                     </div>
                     <div v-if="!hasFeedbackConsent" class="consent-warning-box" role="alert">
                       <div class="consent-warning-box__header">
                         <span class="material-icons" aria-hidden="true">cookie</span>
-                        <strong>Consentimento de cookies necessário</strong>
+                        <strong>{{ t('about.consentRequiredTitle') }}</strong>
                       </div>
                       <p>
-                        Para enviar feedbacks, autorize os cookies de formulários e feedbacks nas
-                        preferências de privacidade.
+                        {{ t('about.consentFeedbackDesc') }}
                       </p>
                       <div class="consent-warning-box__actions">
                         <button
@@ -633,29 +604,29 @@ useSeo(
                           class="consent-warning-box__btn consent-warning-box__btn--primary"
                           @click="handleAuthorizeFormCookies"
                         >
-                          Autorizar agora
+                          {{ t('about.authorizeNow') }}
                         </button>
                         <button
                           type="button"
                           class="consent-warning-box__btn"
                           @click="handleOpenPrivacyBanner"
                         >
-                          Configurar privacidade
+                          {{ t('about.configurePrivacy') }}
                         </button>
                       </div>
                     </div>
                     <div class="actions-form">
                       <button type="button" class="btn btn--sm w-100" :disabled="sendingFormSoftSkill" @click="viewDetails()">
-                        VOLTAR
+                        {{ t('common.back').toUpperCase() }}
                       </button>
                       <button
                         type="submit"
                         class="btn btn--sm w-100"
                         :disabled="sendingFormSoftSkill || !hasFeedbackConsent"
                         :aria-disabled="sendingFormSoftSkill || !hasFeedbackConsent"
-                        :title="!hasFeedbackConsent ? 'Autorize os cookies de formulário para habilitar o envio' : undefined"
+                        :title="!hasFeedbackConsent ? t('about.disabledSubmitTitle') : undefined"
                       >
-                        {{ sendingFormSoftSkill ? 'ENVIANDO...' : 'ENVIAR' }}
+                        {{ sendingFormSoftSkill ? t('common.sending').toUpperCase() : t('common.send').toUpperCase() }}
                       </button>
                     </div>
                   </form>
@@ -684,17 +655,17 @@ useSeo(
                       <div class="description-feedback">"{{ feed.feedback }}"</div>
                     </div>
                   </div>
-                  <button type="button" class="btn btn--sm w-100" @click="viewDetails()">VOLTAR</button>
+                  <button type="button" class="btn btn--sm w-100" @click="viewDetails()">{{ t('common.back').toUpperCase() }}</button>
                 </div>
                 <div v-else>
                   <i class="text--bolder text--size-12px">"{{ selectedSoftSkill?.description }}"</i>
                   <hr />
                   <div class="ptb-1">
-                    Trabalha ou já trabalhou comigo? Se puder, deixe um feedback sobre esta soft skill.
+                    {{ t('about.softSkillPrompt') }}
                   </div>
-                  <div class="d-flex d-flex--justify-between d-flex--align-center d-flex--gap-12px">
+                  <div class="soft-skill-modal-actions">
                     <button type="button" class="btn btn--sm w-100" @click="viewDetails('form_feedback')">
-                      ENVIAR FEEDBACK
+                      {{ t('about.sendFeedback') }}
                     </button>
                     <button
                       v-if="feedbacksBySoftSkill.length > 0"
@@ -702,7 +673,7 @@ useSeo(
                       class="btn btn--sm w-100"
                       @click="viewDetails('view_feedbacks')"
                     >
-                      VER FEEDBACKS
+                      {{ t('about.viewFeedbacks') }}
                     </button>
                   </div>
                 </div>
@@ -710,7 +681,7 @@ useSeo(
             </Modal>
 
             <div v-if="loadingSoftSkills && softSkills.length === 0" class="d-flex w-100 d-flex--align-center d-flex--justify-center">
-              <span>Carregando Soft Skills...</span>
+              <span>{{ t('about.loadingSoftSkills') }}</span>
             </div>
             <div v-else-if="softSkills.length > 0" class="soft-skills">
               <div
@@ -741,7 +712,7 @@ useSeo(
               </div>
             </div>
             <div v-else class="d-flex w-100 d-flex--align-center d-flex--justify-center">
-              <span>Nenhuma Soft Skill encontrada.</span>
+              <span>{{ t('about.noSoftSkills') }}</span>
             </div>
           </div>
         </div>
@@ -758,7 +729,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'hard_skills')"
           />
           <label for="accordion-techs" class="accordion__label">
-            <span class="title-sm">HARD SKILLS</span>
+            <span class="title-sm">{{ t('about.accordionHardSkills') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -796,7 +767,7 @@ useSeo(
             @change="trackAccordionToggle($event, 'trajectory')"
           />
           <label for="accordion-trajectory" class="accordion__label">
-            <span class="title-sm">TRAJETÓRIA</span>
+            <span class="title-sm">{{ t('about.accordionTrajectory') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
@@ -843,30 +814,29 @@ useSeo(
     </section>
 
     <section class="section bg-solid-blue-1" v-intersect="{ class: 'fade-in-left', delay: 300 }">
-      <Modal id="modal-contact-form" title="Entrar em contato" :hidden-footer="true">
+      <Modal id="modal-contact-form" :title="t('about.contactModalTitle')" :hidden-footer="true">
         <form class="form-contact" @submit.prevent="sendMessage">
           <div class="inputs">
             <label for="contact-name">
-              <span>NOME</span>
+              <span>{{ t('about.fieldName') }}</span>
               <input id="contact-name" v-model="formName" type="text" name="contact-name" required />
             </label>
             <label for="contact-channel">
-              <span>CONTATO (E-MAIL/TELEFONE/LINK)</span>
+              <span>{{ t('about.fieldContact') }}</span>
               <input id="contact-channel" v-model="formContact" type="text" name="contact-channel" required />
             </label>
             <label for="contact-description">
-              <span>MOTIVO DO CONTATO</span>
+              <span>{{ t('about.fieldReason') }}</span>
               <textarea id="contact-description" v-model="formDescription" rows="5" name="contact-description" required />
             </label>
           </div>
           <div v-if="!hasFeedbackConsent" class="consent-warning-box" role="alert">
             <div class="consent-warning-box__header">
               <span class="material-icons" aria-hidden="true">cookie</span>
-              <strong>Consentimento de cookies necessário</strong>
+              <strong>{{ t('about.consentRequiredTitle') }}</strong>
             </div>
             <p>
-              Para enviar mensagens pelo formulário de contato, autorize os cookies de formulários
-              nas preferências de privacidade.
+              {{ t('about.consentContactDesc') }}
             </p>
             <div class="consent-warning-box__actions">
               <button
@@ -874,29 +844,29 @@ useSeo(
                 class="consent-warning-box__btn consent-warning-box__btn--primary"
                 @click="handleAuthorizeFormCookies"
               >
-                Autorizar agora
+                {{ t('about.authorizeNow') }}
               </button>
               <button
                 type="button"
                 class="consent-warning-box__btn"
                 @click="handleOpenPrivacyBanner"
               >
-                Configurar privacidade
+                {{ t('about.configurePrivacy') }}
               </button>
             </div>
           </div>
           <div class="actions-form">
             <button type="button" class="btn btn--sm w-100" :disabled="sendingForm" @click="closeModalContact">
-              CANCELAR
+              {{ t('common.cancel').toUpperCase() }}
             </button>
             <button
               type="submit"
               class="btn btn--sm w-100"
               :disabled="sendingForm || !hasFeedbackConsent"
               :aria-disabled="sendingForm || !hasFeedbackConsent"
-              :title="!hasFeedbackConsent ? 'Autorize os cookies de formulário para habilitar o envio' : undefined"
+              :title="!hasFeedbackConsent ? t('about.disabledSubmitTitle') : undefined"
             >
-              {{ sendingForm ? 'ENVIANDO...' : 'ENVIAR' }}
+              {{ sendingForm ? t('common.sending').toUpperCase() : t('common.send').toUpperCase() }}
             </button>
           </div>
         </form>
@@ -911,19 +881,18 @@ useSeo(
             @change="trackAccordionToggle($event, 'contact_me')"
           />
           <label for="accordion-send-message" class="accordion__label">
-            <span class="title-sm">ENTRAR EM CONTATO / FREELANCER</span>
+            <span class="title-sm">{{ t('about.accordionContact') }}</span>
             <span class="material-icons title-sm" aria-hidden="true">keyboard_arrow_down</span>
           </label>
           <div class="accordion__content">
             <div class="contact-freelancer">
-              <img src="/gifs/glootie.gif" alt="Iniciar contato para projetos" loading="lazy" @click="openModalContact" />
+              <img src="/gifs/glootie.gif" :alt="t('about.contactGifAlt')" loading="lazy" @click="openModalContact" />
               <div class="text-contact">
                 <p>
-                  Tem uma proposta de projeto, trabalho freelancer ou deseja iniciar uma colaboração?
-                  Fico à disposição para conversar!
+                  {{ t('about.freelancerText') }}
                 </p>
                 <button type="button" class="btn btn--lg w-100" @click="openModalContact">
-                  Entrar em contato
+                  {{ t('about.contactCta') }}
                 </button>
               </div>
             </div>
@@ -936,6 +905,19 @@ useSeo(
 
 <style scoped lang="scss">
 @use "assets/style/about" as *;
+
+.soft-skill-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  button {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}
 
 .experiences-grid {
   display: flex;

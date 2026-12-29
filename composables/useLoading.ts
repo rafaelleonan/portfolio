@@ -1,10 +1,11 @@
 import type { LoadingStage } from '~/types/portfolio'
+import { useI18n } from '~/composables/useI18n'
 
-const createInitialStages = (): LoadingStage[] => [
-  { id: 'init', label: 'Inicializando aplicação e tema...', weight: 15, completed: false },
-  { id: 'data', label: 'Carregando dados do portfólio...', weight: 45, completed: false },
-  { id: 'assets', label: 'Preparando assets críticos...', weight: 28, completed: false },
-  { id: 'ready', label: 'Finalizando interface...', weight: 12, completed: false },
+const createInitialStages = (t: (key: string) => string): LoadingStage[] => [
+  { id: 'init', label: t('loading.stageInit'), weight: 15, completed: false },
+  { id: 'data', label: t('loading.stageData'), weight: 45, completed: false },
+  { id: 'assets', label: t('loading.stageAssets'), weight: 28, completed: false },
+  { id: 'ready', label: t('loading.stageReady'), weight: 12, completed: false },
 ]
 
 // Estado inicial único e consistente (SSR === Client):
@@ -13,12 +14,13 @@ const createInitialStages = (): LoadingStage[] => [
 export const useLoading = () => useState<boolean>('app-splash-visible', () => true)
 
 export const useLoadingController = () => {
+  const { t } = useI18n()
   const isLoading = useLoading()
   const hasCompletedInitialLoad = useState<boolean>('app-splash-completed', () => false)
   const isRunningInitialLoad = useState<boolean>('app-splash-running', () => false)
-  const stages = useState<LoadingStage[]>('loading-stages', createInitialStages)
+  const stages = useState<LoadingStage[]>('loading-stages', () => createInitialStages(t))
   const progress = useState<number>('loading-progress', () => 0)
-  const stageLabel = useState<string>('loading-stage-label', () => 'Inicializando aplicação...')
+  const stageLabel = useState<string>('loading-stage-label', () => t('loading.stageInit'))
   const canContinue = useState<boolean>('loading-can-continue', () => false)
   const dismissedByUser = useState<boolean>('loading-dismissed-by-user', () => false)
 
@@ -32,7 +34,7 @@ export const useLoadingController = () => {
     }
     isRunningInitialLoad.value = true
     isLoading.value = true
-    stages.value = createInitialStages()
+    stages.value = createInitialStages(t)
     progress.value = 0
     stageLabel.value = stages.value[0].label
     canContinue.value = false
@@ -90,7 +92,7 @@ export const useLoadingController = () => {
     })
     progress.value = 100
     canContinue.value = true
-    stageLabel.value = 'Tudo pronto!'
+    stageLabel.value = t('loading.allReady')
   }
 
   const dismiss = (manual = false) => {

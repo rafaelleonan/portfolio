@@ -1,5 +1,7 @@
 import type { LegalDocument } from '~/types/portfolio'
 import { SITE_URL } from '~/data/fallback-data'
+import { DEFAULT_LOCALE, type Locale } from '~/types/i18n'
+import { translateForLocale } from '~/composables/useI18n'
 
 const PAGE_WIDTH = 210 // A4 mm
 const PAGE_HEIGHT = 297
@@ -17,7 +19,13 @@ function normalizeText(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-export async function buildLegalPdfDocument(legalDoc: LegalDocument) {
+export async function buildLegalPdfDocument(
+  legalDoc: LegalDocument,
+  locale: Locale = DEFAULT_LOCALE
+) {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translateForLocale(locale, key, params)
+
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -59,8 +67,15 @@ export async function buildLegalPdfDocument(legalDoc: LegalDocument) {
 
   doc.setFontSize(8.5)
   doc.setTextColor(232, 234, 235)
-  const metaLine = `Versão ${legalDoc.version}  •  Atualizado em ${legalDoc.updatedAt}  •  Vigência: ${legalDoc.effectiveDate}  •  ${SITE_URL}/${legalDoc.slug}`
-  doc.text(metaLine, MARGIN_X, 29.5)
+  const metaLine = t('pdf.legalMeta', {
+    version: legalDoc.version,
+    updatedAt: legalDoc.updatedAt,
+    effectiveDate: legalDoc.effectiveDate,
+    url: SITE_URL,
+    slug: legalDoc.slug,
+  })
+  const metaWrapped = doc.splitTextToSize(metaLine, CONTENT_WIDTH) as string[]
+  doc.text(metaWrapped[0] ?? metaLine, MARGIN_X, 29.5)
 
   cursorY = headerHeight + 9
 
@@ -135,12 +150,17 @@ export async function buildLegalPdfDocument(legalDoc: LegalDocument) {
     doc.setFontSize(7.8)
     doc.setTextColor(...COLOR_MUTED)
     doc.text(
-      `${legalDoc.title} (v${legalDoc.version} • ${legalDoc.updatedAt}) — ${SITE_URL}`,
+      t('pdf.legalFooter', {
+        title: legalDoc.title,
+        version: legalDoc.version,
+        updatedAt: legalDoc.updatedAt,
+        url: SITE_URL,
+      }),
       MARGIN_X,
       PAGE_HEIGHT - 8
     )
 
-    const pageLabel = `Página ${page} de ${totalPages}`
+    const pageLabel = t('pdf.pageOf', { page, total: totalPages })
     const pageLabelWidth = doc.getTextWidth(pageLabel)
     doc.text(pageLabel, PAGE_WIDTH - MARGIN_X - pageLabelWidth, PAGE_HEIGHT - 8)
   }
@@ -148,17 +168,23 @@ export async function buildLegalPdfDocument(legalDoc: LegalDocument) {
   return doc
 }
 
-export async function downloadLegalPdf(legalDoc: LegalDocument): Promise<void> {
-  const doc = await buildLegalPdfDocument(legalDoc)
+export async function downloadLegalPdf(
+  legalDoc: LegalDocument,
+  locale: Locale = DEFAULT_LOCALE
+): Promise<void> {
+  const doc = await buildLegalPdfDocument(legalDoc, locale)
   const fileName =
     legalDoc.slug === 'privacy'
-      ? `POLITICA_DE_PRIVACIDADE_RAFAEL_LEONAN_v${legalDoc.version}.pdf`
-      : `TERMOS_DE_USO_RAFAEL_LEONAN_v${legalDoc.version}.pdf`
+      ? translateForLocale(locale, 'pdf.privacyFileName', { version: legalDoc.version })
+      : translateForLocale(locale, 'pdf.termsFileName', { version: legalDoc.version })
   doc.save(fileName)
 }
 
-export async function generateLegalPdfBlobUrl(legalDoc: LegalDocument): Promise<string> {
-  const doc = await buildLegalPdfDocument(legalDoc)
+export async function generateLegalPdfBlobUrl(
+  legalDoc: LegalDocument,
+  locale: Locale = DEFAULT_LOCALE
+): Promise<string> {
+  const doc = await buildLegalPdfDocument(legalDoc, locale)
   const blob = doc.output('blob')
   return URL.createObjectURL(blob)
 }

@@ -12,24 +12,29 @@ import {
   getFallbackPortfolioData,
   loadPortfolioBundle,
 } from '~/services/firebase/portfolioService'
+import { useI18n } from '~/composables/useI18n'
+import { localizePortfolioData } from '~/utils/localizePortfolio'
 
 let inFlightLoad: Promise<PortfolioData> | null = null
 
 export const usePortfolioData = () => {
-  const data = useState<PortfolioData>('portfolio-data', () => getFallbackPortfolioData())
+  const { locale } = useI18n()
+  const rawData = useState<PortfolioData>('portfolio-data', () => getFallbackPortfolioData())
   const source = useState<DataSource>('portfolio-data-source', () => 'fallback')
   const isLoaded = useState<boolean>('portfolio-data-loaded', () => false)
   const isLoading = useState<boolean>('portfolio-data-loading', () => false)
   const lastUpdatedAt = useState<number>('portfolio-data-updated-at', () => Date.now())
 
-  const loadPortfolioData = async (options: { bypassCache?: boolean } = {}): Promise<PortfolioData> => {
+  const loadPortfolioData = async (
+    options: { bypassCache?: boolean } = {}
+  ): Promise<PortfolioData> => {
     if (!import.meta.client) {
       isLoaded.value = true
-      return data.value
+      return rawData.value
     }
 
     if (isLoaded.value && !options.bypassCache) {
-      return data.value
+      return rawData.value
     }
 
     if (inFlightLoad && !options.bypassCache) {
@@ -41,7 +46,7 @@ export const usePortfolioData = () => {
 
     inFlightLoad = loadPortfolioBundle(db, options)
       .then((result) => {
-        data.value = result.data
+        rawData.value = result.data
         source.value = result.source
         isLoaded.value = true
         lastUpdatedAt.value = Date.now()
@@ -49,10 +54,10 @@ export const usePortfolioData = () => {
       })
       .catch(() => {
         // Fallback garantido: nunca deixa a interface vazia
-        data.value = getFallbackPortfolioData()
+        rawData.value = getFallbackPortfolioData()
         source.value = 'fallback'
         isLoaded.value = true
-        return data.value
+        return rawData.value
       })
       .finally(() => {
         isLoading.value = false
@@ -63,6 +68,9 @@ export const usePortfolioData = () => {
   }
 
   const refreshPortfolioData = () => loadPortfolioData({ bypassCache: true })
+
+  // Projeção reativa localizada (fallback automático campo a campo para pt-BR)
+  const data = computed<PortfolioData>(() => localizePortfolioData(rawData.value, locale.value))
 
   const profile = computed(() => data.value.profile)
   const experiences = computed(() => data.value.experiences)
@@ -102,6 +110,7 @@ export const usePortfolioData = () => {
 
   return {
     data,
+    rawData,
     profile,
     experiences,
     education,

@@ -15,6 +15,7 @@ import type {
   Experience,
   LegalDocument,
   LegalDocumentSlug,
+  LocalizedTranslations,
   PortfolioData,
   Profile,
   Project,
@@ -34,11 +35,49 @@ import { MockProjects } from '~/data/mock-projects'
 import { MockCertificates } from '~/data/mock-certificates'
 import { MockTechnologies, MockTrajectories } from '~/data/mock-homepage'
 import { MockSoftSkills } from '~/data/mock-about'
+import {
+  EDUCATION_TRANSLATIONS,
+  EXPERIENCES_TRANSLATIONS,
+  LEGAL_DOCUMENTS_TRANSLATIONS,
+  PROFILE_TRANSLATIONS,
+  PROJECTS_TRANSLATIONS,
+  SOFT_SKILLS_TRANSLATIONS,
+  TECHNOLOGIES_TRANSLATIONS,
+  slugifyCategoryKey,
+} from '~/data/translations'
 
 const FIRESTORE_TIMEOUT_MS = 4500
 
 function cloneData<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
+}
+
+function mergeTranslations<T extends object>(
+  remote: unknown,
+  fallback?: LocalizedTranslations<T>
+): LocalizedTranslations<T> | undefined {
+  const remoteMap =
+    remote && typeof remote === 'object' && !Array.isArray(remote)
+      ? (remote as LocalizedTranslations<T>)
+      : undefined
+
+  if (!remoteMap && !fallback) return undefined
+
+  const merged: LocalizedTranslations<T> = {}
+  const locales: Array<'en' | 'es'> = ['en', 'es']
+
+  for (const loc of locales) {
+    const baseEntry = fallback?.[loc]
+    const remoteEntry = remoteMap?.[loc]
+    if (baseEntry || remoteEntry) {
+      merged[loc] = {
+        ...(baseEntry ? cloneData(baseEntry) : ({} as T)),
+        ...(remoteEntry && typeof remoteEntry === 'object' ? cloneData(remoteEntry) : ({} as T)),
+      }
+    }
+  }
+
+  return Object.keys(merged).length > 0 ? merged : undefined
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number = FIRESTORE_TIMEOUT_MS): Promise<T> {
@@ -60,16 +99,68 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number = FIRESTORE_TIMEO
 }
 
 export function getFallbackPortfolioData(): PortfolioData {
+  const profile: Profile = {
+    ...cloneData(FALLBACK_PROFILE),
+    translations: cloneData(PROFILE_TRANSLATIONS),
+  }
+
+  const experiences: Experience[] = cloneData(FALLBACK_EXPERIENCES).map((exp) => ({
+    ...exp,
+    translations: mergeTranslations(exp.translations, EXPERIENCES_TRANSLATIONS[exp.id]),
+  }))
+
+  const education: Education[] = cloneData(FALLBACK_EDUCATION).map((edu) => ({
+    ...edu,
+    translations: mergeTranslations(edu.translations, EDUCATION_TRANSLATIONS[edu.id]),
+  }))
+
+  const projects: Project[] = cloneData(MockProjects).map((proj) => ({
+    ...proj,
+    translations: mergeTranslations(proj.translations, PROJECTS_TRANSLATIONS[proj.slug_hash]),
+  }))
+
+  const technologies: BadgeCategory[] = cloneData(MockTechnologies).map((cat) => {
+    const key = cat.id || slugifyCategoryKey(cat.title)
+    return {
+      ...cat,
+      translations: mergeTranslations(cat.translations, TECHNOLOGIES_TRANSLATIONS[key]),
+    }
+  })
+
+  const softSkills: SoftSkill[] = cloneData(MockSoftSkills).map((skill) => ({
+    ...skill,
+    translations: mergeTranslations(skill.translations, SOFT_SKILLS_TRANSLATIONS[skill.id]),
+  }))
+
+  const legalBase = cloneData(FALLBACK_LEGAL_DOCUMENTS)
+  const legalDocuments: Record<LegalDocumentSlug, LegalDocument> = {
+    privacy: {
+      ...legalBase.privacy,
+      translations: mergeTranslations(
+        legalBase.privacy.translations,
+        LEGAL_DOCUMENTS_TRANSLATIONS.privacy
+      ),
+    },
+    terms: {
+      ...legalBase.terms,
+      translations: mergeTranslations(
+        legalBase.terms.translations,
+        LEGAL_DOCUMENTS_TRANSLATIONS.terms
+      ),
+    },
+  }
+
   return {
-    profile: cloneData(FALLBACK_PROFILE),
-    experiences: cloneData(FALLBACK_EXPERIENCES),
-    education: cloneData(FALLBACK_EDUCATION),
-    projects: cloneData(MockProjects),
+    profile,
+    experiences,
+    education,
+    projects,
+    // Fase 1: courses (47 docs) e trajectories (9 docs) mantêm fallback pt-BR
     courses: cloneData(MockCertificates),
-    technologies: cloneData(MockTechnologies),
+    technologies,
     trajectories: cloneData(MockTrajectories),
-    softSkills: cloneData(MockSoftSkills),
-    legalDocuments: cloneData(FALLBACK_LEGAL_DOCUMENTS),
+    softSkills,
+    legalDocuments,
   }
 }
 
@@ -80,12 +171,14 @@ async function fetchCollectionWithFallback<T>(
   fallback: T[],
   mapper: (id: string, data: DocumentData) => T | null,
   sorter?: (a: T, b: T) => number,
-  bypassCache: boolean = false
+  bypassCache: boolean = false,
+  hydrateCached?: (items: T[]) => T[]
 ): Promise<{ items: T[]; source: DataSource }> {
   if (!bypassCache) {
     const cached = readCache<T[]>(cacheKey)
     if (cached && cached.length > 0) {
-      return { items: cloneData(cached), source: 'cache' }
+      const cloned = cloneData(cached)
+      return { items: hydrateCached ? hydrateCached(cloned) : cloned, source: 'cache' }
     }
   }
 
@@ -117,18 +210,25 @@ async function fetchCollectionWithFallback<T>(
 
 async function fetchProfileWithFallback(
   db: Firestore | null,
+  fallbackProfile: Profile,
   bypassCache: boolean = false
 ): Promise<{ item: Profile; source: DataSource }> {
   const cacheKey = 'profile'
   if (!bypassCache) {
     const cached = readCache<Profile>(cacheKey)
     if (cached && cached.name) {
-      return { item: cloneData(cached), source: 'cache' }
+      return {
+        item: {
+          ...cloneData(cached),
+          translations: mergeTranslations(cached.translations, PROFILE_TRANSLATIONS),
+        },
+        source: 'cache',
+      }
     }
   }
 
   if (!db) {
-    return { item: cloneData(FALLBACK_PROFILE), source: 'fallback' }
+    return { item: cloneData(fallbackProfile), source: 'fallback' }
   }
 
   try {
@@ -137,11 +237,13 @@ async function fetchProfileWithFallback(
     if (snap.exists()) {
       const data = snap.data()
       const merged: Profile = {
-        ...cloneData(FALLBACK_PROFILE),
+        ...cloneData(fallbackProfile),
         ...(data as Partial<Profile>),
-        links: Array.isArray(data.links) && data.links.length > 0
-          ? data.links
-          : cloneData(FALLBACK_PROFILE.links),
+        links:
+          Array.isArray(data.links) && data.links.length > 0
+            ? data.links
+            : cloneData(fallbackProfile.links),
+        translations: mergeTranslations(data.translations, PROFILE_TRANSLATIONS),
       }
       writeCache(cacheKey, merged)
       return { item: cloneData(merged), source: 'firestore' }
@@ -152,29 +254,41 @@ async function fetchProfileWithFallback(
     }
   }
 
-  return { item: cloneData(FALLBACK_PROFILE), source: 'fallback' }
+  return { item: cloneData(fallbackProfile), source: 'fallback' }
 }
 
 async function fetchLegalDocumentsWithFallback(
   db: Firestore | null,
+  fallbackDocs: Record<LegalDocumentSlug, LegalDocument>,
   bypassCache: boolean = false
 ): Promise<{ items: Record<LegalDocumentSlug, LegalDocument>; source: DataSource }> {
   const cacheKey = 'legal_documents'
   if (!bypassCache) {
     const cached = readCache<Record<LegalDocumentSlug, LegalDocument>>(cacheKey)
     if (cached && cached.privacy?.sections?.length && cached.terms?.sections?.length) {
-      return { items: cloneData(cached), source: 'cache' }
+      const cloned = cloneData(cached)
+      cloned.privacy.translations = mergeTranslations(
+        cloned.privacy.translations,
+        LEGAL_DOCUMENTS_TRANSLATIONS.privacy
+      )
+      cloned.terms.translations = mergeTranslations(
+        cloned.terms.translations,
+        LEGAL_DOCUMENTS_TRANSLATIONS.terms
+      )
+      return { items: cloned, source: 'cache' }
     }
   }
 
-  const merged = cloneData(FALLBACK_LEGAL_DOCUMENTS)
+  const merged = cloneData(fallbackDocs)
 
   if (!db) {
     return { items: merged, source: 'fallback' }
   }
 
   try {
-    const snapshot = await withTimeout(getDocs(collection(db, FIRESTORE_COLLECTIONS.LEGAL_DOCUMENTS)))
+    const snapshot = await withTimeout(
+      getDocs(collection(db, FIRESTORE_COLLECTIONS.LEGAL_DOCUMENTS))
+    )
     let updatedAny = false
 
     snapshot.docs.forEach((snap) => {
@@ -199,6 +313,10 @@ async function fetchLegalDocumentsWithFallback(
           paragraphs: Array.isArray(sec.paragraphs) ? sec.paragraphs.map(String) : [],
           items: Array.isArray(sec.items) ? sec.items.map(String) : undefined,
         })),
+        translations: mergeTranslations(
+          data.translations,
+          LEGAL_DOCUMENTS_TRANSLATIONS[docSlug]
+        ),
       }
       updatedAny = true
     })
@@ -221,6 +339,7 @@ export async function loadPortfolioBundle(
   options: { bypassCache?: boolean } = {}
 ): Promise<{ data: PortfolioData; source: DataSource }> {
   const bypass = options.bypassCache ?? false
+  const fallbackBundle = getFallbackPortfolioData()
 
   const [
     profileRes,
@@ -233,12 +352,12 @@ export async function loadPortfolioBundle(
     softSkillsRes,
     legalDocsRes,
   ] = await Promise.all([
-    fetchProfileWithFallback(db, bypass),
+    fetchProfileWithFallback(db, fallbackBundle.profile, bypass),
     fetchCollectionWithFallback<Experience>(
       db,
       FIRESTORE_COLLECTIONS.EXPERIENCES,
       'experiences',
-      FALLBACK_EXPERIENCES,
+      fallbackBundle.experiences,
       (id, data) => {
         if (!data.company || !data.role) return null
         return {
@@ -255,16 +374,22 @@ export async function loadPortfolioBundle(
           highlights: Array.isArray(data.highlights) ? data.highlights.map(String) : [],
           technologies: Array.isArray(data.technologies) ? data.technologies.map(String) : [],
           order: typeof data.order === 'number' ? data.order : 99,
+          translations: mergeTranslations(data.translations, EXPERIENCES_TRANSLATIONS[id]),
         }
       },
       (a, b) => a.order - b.order,
-      bypass
+      bypass,
+      (items) =>
+        items.map((item) => ({
+          ...item,
+          translations: mergeTranslations(item.translations, EXPERIENCES_TRANSLATIONS[item.id]),
+        }))
     ),
     fetchCollectionWithFallback<Education>(
       db,
       FIRESTORE_COLLECTIONS.EDUCATION,
       'education',
-      FALLBACK_EDUCATION,
+      fallbackBundle.education,
       (id, data) => {
         if (!data.title || !data.institution) return null
         return {
@@ -276,27 +401,36 @@ export async function loadPortfolioBundle(
           status: String(data.status ?? ''),
           image: String(data.image ?? '/images/default.png'),
           order: typeof data.order === 'number' ? data.order : 99,
+          translations: mergeTranslations(data.translations, EDUCATION_TRANSLATIONS[id]),
         }
       },
       (a, b) => a.order - b.order,
-      bypass
+      bypass,
+      (items) =>
+        items.map((item) => ({
+          ...item,
+          translations: mergeTranslations(item.translations, EDUCATION_TRANSLATIONS[item.id]),
+        }))
     ),
     fetchCollectionWithFallback<Project>(
       db,
       FIRESTORE_COLLECTIONS.PROJECTS,
       'projects',
-      MockProjects,
+      fallbackBundle.projects,
       (id, data) => {
         if (!data.slug_hash || !data.title) return null
+        const slug = String(data.slug_hash)
         return {
           id: typeof data.id === 'number' ? data.id : Number(id) || 0,
-          slug_hash: String(data.slug_hash),
+          slug_hash: slug,
           title: String(data.title),
           type_project: Array.isArray(data.type_project) ? data.type_project : [],
           current_index: 0,
           images: Array.isArray(data.images) ? data.images : [],
           description: String(data.description ?? ''),
-          architectureSummary: data.architectureSummary ? String(data.architectureSummary) : undefined,
+          architectureSummary: data.architectureSummary
+            ? String(data.architectureSummary)
+            : undefined,
           highlights: Array.isArray(data.highlights) ? data.highlights.map(String) : undefined,
           post_date: String(data.post_date ?? ''),
           external_links: Array.isArray(data.external_links) ? data.external_links : [],
@@ -307,16 +441,25 @@ export async function loadPortfolioBundle(
           updated_at: data.updated_at ? String(data.updated_at) : undefined,
           featured: Boolean(data.featured),
           order: typeof data.order === 'number' ? data.order : 99,
+          translations: mergeTranslations(data.translations, PROJECTS_TRANSLATIONS[slug]),
         }
       },
       (a, b) => (a.order ?? a.id) - (b.order ?? b.id),
-      bypass
+      bypass,
+      (items) =>
+        items.map((item) => ({
+          ...item,
+          translations: mergeTranslations(
+            item.translations,
+            PROJECTS_TRANSLATIONS[item.slug_hash]
+          ),
+        }))
     ),
     fetchCollectionWithFallback<Course>(
       db,
       FIRESTORE_COLLECTIONS.COURSES,
       'courses',
-      MockCertificates,
+      fallbackBundle.courses,
       (id, data) => {
         if (!data.title) return null
         return {
@@ -331,6 +474,7 @@ export async function loadPortfolioBundle(
           hours: data.hours ? String(data.hours) : undefined,
           techs: Array.isArray(data.techs) ? data.techs : [],
           tags: Array.isArray(data.tags) ? data.tags : [],
+          translations: mergeTranslations(data.translations),
         }
       },
       undefined,
@@ -340,24 +484,42 @@ export async function loadPortfolioBundle(
       db,
       FIRESTORE_COLLECTIONS.TECHNOLOGIES,
       'technologies',
-      MockTechnologies,
+      fallbackBundle.technologies,
       (id, data) => {
         if (!data.title || !Array.isArray(data.badges)) return null
+        const catTitle = String(data.title)
+        const catKey = id || slugifyCategoryKey(catTitle)
         return {
           id,
-          title: String(data.title),
+          title: catTitle,
           order: typeof data.order === 'number' ? data.order : 99,
           badges: data.badges,
+          translations: mergeTranslations(
+            data.translations,
+            TECHNOLOGIES_TRANSLATIONS[catKey] ?? TECHNOLOGIES_TRANSLATIONS[slugifyCategoryKey(catTitle)]
+          ),
         }
       },
       (a, b) => (a.order ?? 99) - (b.order ?? 99),
-      bypass
+      bypass,
+      (items) =>
+        items.map((item) => {
+          const key = item.id || slugifyCategoryKey(item.title)
+          return {
+            ...item,
+            translations: mergeTranslations(
+              item.translations,
+              TECHNOLOGIES_TRANSLATIONS[key] ??
+                TECHNOLOGIES_TRANSLATIONS[slugifyCategoryKey(item.title)]
+            ),
+          }
+        })
     ),
     fetchCollectionWithFallback<Trajectory>(
       db,
       FIRESTORE_COLLECTIONS.TRAJECTORIES,
       'trajectories',
-      MockTrajectories,
+      fallbackBundle.trajectories,
       (id, data) => {
         if (!data.year || !data.text) return null
         return {
@@ -365,6 +527,7 @@ export async function loadPortfolioBundle(
           year: String(data.year),
           text: String(data.text),
           html: Array.isArray(data.html) ? data.html : [],
+          translations: mergeTranslations(data.translations),
         }
       },
       (a, b) => Number(a.year) - Number(b.year),
@@ -374,7 +537,7 @@ export async function loadPortfolioBundle(
       db,
       FIRESTORE_COLLECTIONS.SOFT_SKILLS,
       'soft_skills',
-      MockSoftSkills,
+      fallbackBundle.softSkills,
       (id, data) => {
         if (!data.label) return null
         return {
@@ -383,12 +546,18 @@ export async function loadPortfolioBundle(
           description: String(data.description ?? ''),
           icon: String(data.icon ?? 'star'),
           level: typeof data.level === 'number' ? data.level : 3,
+          translations: mergeTranslations(data.translations, SOFT_SKILLS_TRANSLATIONS[id]),
         }
       },
       undefined,
-      bypass
+      bypass,
+      (items) =>
+        items.map((item) => ({
+          ...item,
+          translations: mergeTranslations(item.translations, SOFT_SKILLS_TRANSLATIONS[item.id]),
+        }))
     ),
-    fetchLegalDocumentsWithFallback(db, bypass),
+    fetchLegalDocumentsWithFallback(db, fallbackBundle.legalDocuments, bypass),
   ])
 
   const sources: DataSource[] = [

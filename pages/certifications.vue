@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from '~/composables/useI18n'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useOptionsImage } from '~/composables/useOptionsImage'
 import { useSeo } from '~/composables/useSeo'
 import type { BadgeCategory, Course, CourseTech } from '~/types/portfolio'
 
+const { t } = useI18n()
 const { courses, technologies } = usePortfolioData()
 const { openModal: openImageLightbox } = useOptionsImage()
 
@@ -51,20 +53,46 @@ const closeDropdowns = (event: Event) => {
   }
 }
 
+const CERT_TAG_OPTIONS = [
+  'Frontend',
+  'Mobile',
+  'iOS',
+  'Android',
+  'Lógica',
+  'Terminal',
+  'DevOps',
+  'POO',
+  'Programação Funcional',
+  'Desktop',
+  'Web',
+  'Backend',
+  'API RESTful',
+  'Fullstack',
+  'Design',
+] as const
+
+const getCertTagLabel = (canonical: string): string => {
+  const matched = CERT_TAG_OPTIONS.find((opt) => opt.toUpperCase() === canonical.toUpperCase())
+  const key = matched ?? canonical
+  return t(`certifications.tags.${key}`)
+}
+
 const placeholderSelectTypeProject = computed((): string => {
-  if (filterCertificateTypeSelected.value.length === 0) return 'TAGS'
+  if (filterCertificateTypeSelected.value.length === 0) return t('certifications.tagsPlaceholder')
   if (filterCertificateTypeSelected.value.length < 3) {
-    return filterCertificateTypeSelected.value.join(', ')
+    return filterCertificateTypeSelected.value
+      .map((val) => getCertTagLabel(val).toUpperCase())
+      .join(', ')
   }
-  return `${filterCertificateTypeSelected.value.length} tags selecionadas...`
+  return t('certifications.tagsSelected', { count: filterCertificateTypeSelected.value.length })
 })
 
 const placeholderSelectTechnology = computed((): string => {
-  if (filterCertificateTechSelected.value.length === 0) return 'LINGUAGEM/FRAMEWORK'
+  if (filterCertificateTechSelected.value.length === 0) return t('certifications.techPlaceholder')
   if (filterCertificateTechSelected.value.length < 3) {
     return filterCertificateTechSelected.value.join(', ')
   }
-  return `${filterCertificateTechSelected.value.length} techs selecionadas...`
+  return t('certifications.techSelected', { count: filterCertificateTechSelected.value.length })
 })
 
 const clearFilterProjectType = () => {
@@ -79,25 +107,11 @@ const clearFilterTechnologies = () => {
 
 const listProjectTypesSearch = computed((): string[] => {
   const value = searchProjectType.value.trim().toLowerCase()
-  const listProjectTypes = [
-    'Frontend',
-    'Mobile',
-    'iOS',
-    'Android',
-    'Lógica',
-    'Terminal',
-    'DevOps',
-    'POO',
-    'Programação Funcional',
-    'Desktop',
-    'Web',
-    'Backend',
-    'API RESTful',
-    'Fullstack',
-    'Design',
-  ]
+  const listProjectTypes = [...CERT_TAG_OPTIONS]
   if (!value) return listProjectTypes
-  return listProjectTypes.filter((f) => f.toLowerCase().includes(value))
+  return listProjectTypes.filter(
+    (f) => f.toLowerCase().includes(value) || getCertTagLabel(f).toLowerCase().includes(value)
+  )
 })
 
 const listTechnologiesSearch = computed((): BadgeCategory[] => {
@@ -173,8 +187,8 @@ onUnmounted(() => {
 })
 
 useSeo(
-  'Certificações',
-  'Formações, certificações em tecnologia e especializações em desenvolvimento de software: Vue.js, Nuxt, TypeScript, Flutter, Ruby on Rails, Go e Cloud.',
+  computed(() => t('seo.pages.certifications.title')),
+  computed(() => t('seo.pages.certifications.description')),
   undefined,
   undefined,
   { pageType: 'CollectionPage' }
@@ -184,7 +198,7 @@ useSeo(
 <template>
   <section class="section">
     <h1 class="title-sm text--uppercase" v-intersect="'fade-in-left'">
-      Meus certificados ({{ computedCertifications.length }})
+      {{ t('certifications.heading', { count: computedCertifications.length }) }}
     </h1>
     <div class="form-filters mt-1">
       <div class="form-filter col-4" v-intersect="'fade-in-left'">
@@ -192,8 +206,8 @@ useSeo(
           v-model="filterCertificateName"
           type="text"
           class="form-input"
-          placeholder="CERTIFICADO"
-          aria-label="Filtrar certificados pelo título"
+          :placeholder="t('certifications.searchPlaceholder')"
+          :aria-label="t('certifications.searchAria')"
         />
       </div>
 
@@ -205,13 +219,13 @@ useSeo(
               type="text"
               :placeholder="placeholderSelectTypeProject"
               class="input"
-              aria-label="Filtrar certificados por tag"
+              :aria-label="t('certifications.tagsAria')"
             />
             <span
               v-if="(filterCertificateTypeSelected.length > 0 || searchProjectType.length > 0) && !isOpen"
               class="material-icons clear-all"
               role="button"
-              aria-label="Limpar tags selecionadas"
+              :aria-label="t('certifications.clearTagsAria')"
               @click.stop="clearFilterProjectType"
             >
               close
@@ -228,16 +242,18 @@ useSeo(
                   class="option"
                   :class="{
                     selected: filterCertificateTypeSelected.includes(option.toUpperCase()),
-                    searched: searchProjectType.toUpperCase() === option.toUpperCase(),
+                    searched:
+                      searchProjectType.toUpperCase() === option.toUpperCase() ||
+                      searchProjectType.toUpperCase() === getCertTagLabel(option).toUpperCase(),
                   }"
                   @click="toggleOptionSelectTypeProject(option)"
                 >
-                  {{ option }}
+                  {{ getCertTagLabel(option) }}
                   <span class="material-icons remove">close</span>
                 </div>
               </li>
             </template>
-            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
+            <li v-else class="not-found-results">{{ t('common.noResults') }}</li>
           </ul>
         </div>
       </div>
@@ -250,13 +266,13 @@ useSeo(
               type="text"
               :placeholder="placeholderSelectTechnology"
               class="input"
-              aria-label="Filtrar certificados por tecnologia"
+              :aria-label="t('certifications.techAria')"
             />
             <span
               v-if="(filterCertificateTechSelected.length > 0 || searchTechnology.length > 0) && !isOpenTwo"
               class="material-icons clear-all"
               role="button"
-              aria-label="Limpar tecnologias selecionadas"
+              :aria-label="t('certifications.clearTechAria')"
               @click.stop="clearFilterTechnologies"
             >
               close
@@ -287,7 +303,7 @@ useSeo(
                 </div>
               </li>
             </template>
-            <li v-else class="not-found-results">Nenhum resultado encontrado</li>
+            <li v-else class="not-found-results">{{ t('common.noResults') }}</li>
           </ul>
         </div>
       </div>
@@ -307,8 +323,8 @@ useSeo(
           <button
             type="button"
             class="image-zoom-trigger card-cert-zoom"
-            :aria-label="`Ampliar certificado ${cert.title}`"
-            title="Ampliar certificado"
+            :aria-label="t('certifications.zoomAria', { title: cert.title })"
+            :title="t('certifications.zoomTitle')"
             @click.prevent.stop="openCertificateLightbox(certIdx)"
           >
             <span class="material-icons" aria-hidden="true">zoom_in</span>
@@ -339,20 +355,24 @@ useSeo(
       "
       class="not-found-projects mt-3"
     >
-      Nenhum resultado encontrado para os filtros aplicados
+      {{ t('certifications.emptyFiltered') }}
       <div v-if="filterCertificateName.length > 0" class="item-not-found">
-        CERTIFICADO: {{ filterCertificateName }}
+        {{ t('certifications.filterLabelCert', { value: filterCertificateName }) }}
       </div>
       <div v-if="filterCertificateTechSelected.length > 0" class="item-not-found">
-        TECNOLOGIAS: {{ filterCertificateTechSelected.join(', ') }}
+        {{ t('certifications.filterLabelTech', { value: filterCertificateTechSelected.join(', ') }) }}
       </div>
       <div v-if="filterCertificateTypeSelected.length > 0" class="item-not-found">
-        TAGS: {{ filterCertificateTypeSelected.join(', ') }}
+        {{
+          t('certifications.filterLabelTags', {
+            value: filterCertificateTypeSelected.map((val) => getCertTagLabel(val)).join(', '),
+          })
+        }}
       </div>
     </div>
 
     <div v-else class="not-found-projects mt-3">
-      Nenhum certificado encontrado...
+      {{ t('certifications.emptyDefault') }}
     </div>
   </section>
 </template>

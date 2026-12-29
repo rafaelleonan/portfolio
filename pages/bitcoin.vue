@@ -1,11 +1,18 @@
 <script lang="ts" setup>
-import {useSeo} from "~/composables/useSeo";
+import { computed } from 'vue'
+import { useI18n } from '~/composables/useI18n'
+import { useSeo } from '~/composables/useSeo'
 
-useSeo('BTC', 'Portfólio de Rafael Leonan desenvolvedor fullstack.')
+const { t } = useI18n()
+
+useSeo(
+  computed(() => t('bitcoin.seoTitle')),
+  computed(() => t('bitcoin.seoDesc'))
+)
 </script>
 
 <template>
-  <h1>Bitcoin - Tela em construção...</h1>
+  <h1>{{ t('bitcoin.heading') }}</h1>
 </template>
 
 <style scoped>

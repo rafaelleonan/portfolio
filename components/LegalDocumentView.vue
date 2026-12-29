@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useConsent } from '~/composables/useConsent'
+import { useI18n } from '~/composables/useI18n'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import {
@@ -14,6 +15,7 @@ const props = defineProps<{
   showConsentAction?: boolean
 }>()
 
+const { locale, t } = useI18n()
 const { source } = usePortfolioData()
 const { visualizeConsent, consent, toggleConsent } = useConsent()
 const { addNotification } = useNotifications()
@@ -21,24 +23,24 @@ const isGeneratingPdf = ref(false)
 
 const companionRoute = computed(() =>
   props.document.slug === 'privacy'
-    ? { to: '/terms', label: 'Ver Termos de Uso' }
-    : { to: '/privacy', label: 'Ver Política de Privacidade' }
+    ? { to: '/terms', label: t('legal.viewTerms') }
+    : { to: '/privacy', label: t('legal.viewPrivacy') }
 )
 
 const sourceLabel = computed(() => {
-  if (source.value === 'firestore') return 'Sincronizado via Firestore'
-  if (source.value === 'cache') return 'Cache local (Firestore)'
-  return 'Documento oficial local'
+  if (source.value === 'firestore') return t('legal.sourceFirestore')
+  if (source.value === 'cache') return t('legal.sourceCache')
+  return t('legal.sourceFallback')
 })
 
 const handleDownloadPdf = async () => {
   if (isGeneratingPdf.value) return
   isGeneratingPdf.value = true
   try {
-    await downloadLegalPdf(props.document)
-    addNotification(`${props.document.title} baixado em PDF com sucesso!`, 'success', 5000)
+    await downloadLegalPdf(props.document, locale.value)
+    addNotification(t('legal.toastPdfSuccess', { title: props.document.title }), 'success', 5000)
   } catch {
-    addNotification('Não foi possível gerar o PDF neste momento.', 'error', 6000)
+    addNotification(t('legal.toastPdfError'), 'error', 6000)
   } finally {
     isGeneratingPdf.value = false
   }
@@ -48,11 +50,11 @@ const handlePreviewPdf = async () => {
   if (isGeneratingPdf.value) return
   isGeneratingPdf.value = true
   try {
-    const blobUrl = await generateLegalPdfBlobUrl(props.document)
+    const blobUrl = await generateLegalPdfBlobUrl(props.document, locale.value)
     window.open(blobUrl, '_blank', 'noopener,noreferrer')
     setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)
   } catch {
-    addNotification('Não foi possível abrir a pré-visualização do PDF.', 'error', 6000)
+    addNotification(t('legal.toastPreviewError'), 'error', 6000)
   } finally {
     isGeneratingPdf.value = false
   }
@@ -64,7 +66,7 @@ const handleManageConsent = () => {
   } else if (!visualizeConsent.value) {
     toggleConsent(true)
   } else {
-    addNotification('Escolha aceitar, recusar ou configurar os cookies no banner abaixo.', 'info', 6000)
+    addNotification(t('legal.toastChooseBanner'), 'info', 6000)
   }
 }
 </script>
@@ -73,8 +75,8 @@ const handleManageConsent = () => {
   <section class="section legal-page">
     <div class="legal-toolbar">
       <div class="legal-toolbar__meta">
-        <span class="legal-badge">Versão {{ props.document.version }}</span>
-        <span class="legal-badge">Atualizado em {{ props.document.updatedAt }}</span>
+        <span class="legal-badge">{{ t('legal.version', { version: props.document.version }) }}</span>
+        <span class="legal-badge">{{ t('legal.updatedAt', { date: props.document.updatedAt }) }}</span>
         <span class="legal-badge legal-badge--muted">{{ sourceLabel }}</span>
       </div>
       <div class="legal-toolbar__actions">
@@ -85,7 +87,7 @@ const handleManageConsent = () => {
           @click="handleDownloadPdf"
         >
           <span class="material-icons" aria-hidden="true">download</span>
-          <span>{{ isGeneratingPdf ? 'Gerando PDF...' : 'Baixar PDF' }}</span>
+          <span>{{ isGeneratingPdf ? t('legal.generatingPdf') : t('legal.downloadPdf') }}</span>
         </button>
         <button
           type="button"
@@ -94,7 +96,7 @@ const handleManageConsent = () => {
           @click="handlePreviewPdf"
         >
           <span class="material-icons" aria-hidden="true">visibility</span>
-          <span>Visualizar PDF</span>
+          <span>{{ t('legal.previewPdf') }}</span>
         </button>
         <button
           v-if="props.showConsentAction"
@@ -103,7 +105,7 @@ const handleManageConsent = () => {
           @click="handleManageConsent"
         >
           <span class="material-icons" aria-hidden="true">tune</span>
-          <span>Gerenciar Cookies</span>
+          <span>{{ t('legal.manageCookies') }}</span>
         </button>
       </div>
     </div>
@@ -113,15 +115,15 @@ const handleManageConsent = () => {
         <h1 class="legal-sheet__title">{{ props.document.title }}</h1>
         <p class="legal-sheet__subtitle">{{ props.document.subtitle }}</p>
         <p class="legal-sheet__dates">
-          Versão {{ props.document.version }} • Vigência a partir de {{ props.document.effectiveDate }}
+          {{ t('legal.effectiveLine', { version: props.document.version, date: props.document.effectiveDate }) }}
         </p>
       </header>
 
       <div class="legal-sheet__body">
         <p class="legal-summary">{{ props.document.summary }}</p>
 
-        <nav class="legal-toc" aria-label="Índice do documento">
-          <span class="legal-toc__label">Sumário</span>
+        <nav class="legal-toc" :aria-label="t('legal.tocAria')">
+          <span class="legal-toc__label">{{ t('legal.tocLabel') }}</span>
           <ul>
             <li v-for="sec in props.document.sections" :key="sec.id">
               <a :href="`#${sec.id}`">{{ sec.heading }}</a>
@@ -146,7 +148,7 @@ const handleManageConsent = () => {
 
         <footer class="legal-sheet__footer">
           <span>
-            Contato:
+            {{ t('legal.contact') }}
             <a :href="`mailto:${props.document.contactEmail}`">{{ props.document.contactEmail }}</a>
           </span>
           <nuxt-link :to="companionRoute.to" class="legal-sheet__companion">

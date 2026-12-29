@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 
 interface Props {
   size?: number | string
@@ -16,8 +17,12 @@ const props = withDefaults(defineProps<Props>(), {
   interactive: false,
   muted: false,
   decorative: true,
-  label: 'Logo Rafael Leonan',
+  label: undefined,
 })
+
+const { t } = useI18n()
+
+const resolvedLabel = computed(() => props.label || t('common.brandLogoLabel'))
 
 const normalizedSize = computed(() =>
   typeof props.size === 'number' ? `${props.size}px` : props.size
@@ -39,7 +44,7 @@ const normalizedSize = computed(() =>
     viewBox="430 410 1190 1240"
     :aria-hidden="decorative ? 'true' : undefined"
     :role="decorative ? undefined : 'img'"
-    :aria-label="decorative ? undefined : label"
+    :aria-label="decorative ? undefined : resolvedLabel"
     focusable="false"
   >
     <g class="brand-logo__group-r">

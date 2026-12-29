@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useSeo } from '~/composables/useSeo'
 
+const { t } = useI18n()
 const { profile, currentStackFlat, projects, courses } = usePortfolioData()
 
 const featuredProjects = computed(() => projects.value.slice(0, 3))
 const highlightedCourses = computed(() => courses.value.slice(0, 10))
 
 useSeo(
-  'Rafael Leonan — Desenvolvedor Full Stack | Portfólio',
-  'Sou desenvolvedor full stack com experiência em APIs RESTful, serviços agendados (Cron Service), Webhooks, mensageria (Kafka, AWS SQS), web e mobile.',
+  computed(() => t('seo.pages.home.title')),
+  computed(() => t('seo.pages.home.description')),
   undefined,
   undefined,
   { fullTitle: true, pageType: 'ProfilePage' }
@@ -23,30 +25,21 @@ useSeo(
       <div class="about-me">
         <div v-if="profile.availableForFreelance" class="hero-badge" v-intersect="'fade-in-top'">
           <span class="hero-badge__dot" aria-hidden="true"></span>
-          Disponível para projetos e parcerias
+          {{ t('home.availableBadge') }}
         </div>
         <h1 class="title-about-me" v-intersect="'fade-in-top'">{{ profile.name }}</h1>
         <span class="subtitle-about-me" v-intersect="'fade-in-top'">{{ profile.role }}</span>
         <p class="text-about-me mt-1" v-intersect="'fade-in-top'">
-          Sou desenvolvedor full stack com experiência em desenvolvimento de aplicações back-end:
-          <b class="text--weight-700">APIs RESTful</b>,
-          <b class="text--weight-700">serviços agendados (Cron Service)</b>,
-          <b class="text--weight-700">Webhooks</b> e serviços de mensageria
-          <b class="text--weight-700">Kafka</b> e <b class="text--weight-700">AWS SQS</b>, além de
-          aplicações front-end mobile, web e desktop. Tenho experiência com
-          <b class="text--weight-700">AWS S3</b>, <b class="text--weight-700">Firebase Firestore</b>,
-          bancos relacionais como <b class="text--weight-700">MySQL</b> e
-          <b class="text--weight-700">PostgreSQL</b>, e conteinerização com
-          <b class="text--weight-700">Docker/Docker Compose</b>.
+          {{ profile.bio }}
         </p>
         <div class="hero-actions" v-intersect="'fade-in-bottom'">
           <nuxt-link to="/projects" class="hero-cta hero-cta--primary">
             <span class="material-icons" aria-hidden="true">code</span>
-            Explorar Projetos
+            {{ t('home.ctaProjects') }}
           </nuxt-link>
           <nuxt-link to="/resume" class="hero-cta hero-cta--secondary">
             <span class="material-icons" aria-hidden="true">description</span>
-            Ver Currículo & PDF
+            {{ t('home.ctaResume') }}
           </nuxt-link>
         </div>
       </div>
@@ -55,9 +48,9 @@ useSeo(
     <section class="section ptb-4 bg-solid-blue-1">
       <div class="hard-skills">
         <div class="d-flex d-flex--justify-between d-flex--align-center">
-          <h2 class="title-sm" v-intersect="'fade-in-left'">HARD SKILLS</h2>
+          <h2 class="title-sm" v-intersect="'fade-in-left'">{{ t('home.hardSkillsTitle') }}</h2>
           <nuxt-link to="/about" class="section-header-link" v-intersect="'fade-in-left'">
-            <span class="text--uppercase text--size-12px">Ver todos</span>
+            <span class="text--uppercase text--size-12px">{{ t('common.viewAll') }}</span>
             <span class="material-icons text--size-16px" aria-hidden="true">open_in_new</span>
           </nuxt-link>
         </div>
@@ -72,7 +65,7 @@ useSeo(
             <div class="text-hs">
               <span class="title-hs">{{ line.title }}</span>
               <br />
-              <span class="subtitle-hs" :aria-label="`Proficiência ${line.proficiency_level || 0} de 5`">
+              <span class="subtitle-hs" :aria-label="t('home.proficiencyAria', { level: line.proficiency_level || 0 })">
                 <span v-for="star in 5" :key="`star-${star}`" aria-hidden="true">
                   <span v-if="line.proficiency_level && star <= line.proficiency_level" class="material-icons">star</span>
                   <span v-else class="material-icons">star_outline</span>
@@ -87,9 +80,9 @@ useSeo(
     <section class="section ptb-4">
       <div class="featured-projects">
         <div class="d-flex d-flex--justify-between d-flex--align-center">
-          <h2 class="title-sm" v-intersect="'fade-in-left'">PROJETOS EM DESTAQUE</h2>
+          <h2 class="title-sm" v-intersect="'fade-in-left'">{{ t('home.featuredProjectsTitle') }}</h2>
           <nuxt-link to="/projects" class="section-header-link" v-intersect="'fade-in-left'">
-            <span class="text--uppercase text--size-12px">Ver todos</span>
+            <span class="text--uppercase text--size-12px">{{ t('common.viewAll') }}</span>
             <span class="material-icons text--size-16px" aria-hidden="true">open_in_new</span>
           </nuxt-link>
         </div>
@@ -126,9 +119,9 @@ useSeo(
     <section class="section ptb-4 bg-solid-blue-1">
       <div class="certifications">
         <div class="d-flex d-flex--justify-between d-flex--align-center">
-          <h2 class="title-sm" v-intersect="'fade-in-bottom'">CERTIFICADOS</h2>
+          <h2 class="title-sm" v-intersect="'fade-in-bottom'">{{ t('home.certificationsTitle') }}</h2>
           <nuxt-link to="/certifications" class="section-header-link" v-intersect="'fade-in-bottom'">
-            <span class="text--uppercase text--size-12px">Ver todos ({{ courses.length }})</span>
+            <span class="text--uppercase text--size-12px">{{ t('home.viewAllCount', { count: courses.length }) }}</span>
             <span class="material-icons text--size-16px" aria-hidden="true">open_in_new</span>
           </nuxt-link>
         </div>

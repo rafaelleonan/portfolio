@@ -264,8 +264,11 @@
         }
 
         .title-hs {
+          display: block;
           font-size: $rl-app-desktop-fs-sm;
           font-weight: 700;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .subtitle-hs {
@@ -349,6 +352,10 @@
 
 @media (max-width: 600px) {
   .about-me {
+    .subtitle-about-me {
+      letter-spacing: 0.1em;
+    }
+
     .text-about-me {
       text-align: left;
     }

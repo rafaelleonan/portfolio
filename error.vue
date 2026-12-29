@@ -2,18 +2,23 @@
 import type { NuxtError } from '#app'
 import { computed } from 'vue'
 import { useHead } from '#imports'
+import { useI18n } from '~/composables/useI18n'
 
 const props = defineProps<{
   error?: NuxtError
 }>()
 
+const { t, htmlLang } = useI18n()
 const isNotFound = computed(() => props.error?.statusCode === 404)
 
 const handleError = () => clearError({ redirect: '/' })
 
-useHead({
-  title: isNotFound.value ? 'Página não encontrada' : 'Ocorreu um erro',
-})
+useHead(() => ({
+  htmlAttrs: {
+    lang: htmlLang.value,
+  },
+  title: isNotFound.value ? t('error.notFoundTitle') : t('error.genericTitle'),
+}))
 </script>
 
 <template>
@@ -21,19 +26,19 @@ useHead({
     <div class="content-error">
       <span class="code-error">{{ props.error?.statusCode || 500 }}</span>
       <h1 class="title-error">
-        {{ isNotFound ? 'Página não encontrada' : 'Ops! Algo inesperado aconteceu.' }}
+        {{ isNotFound ? t('error.notFoundTitle') : t('error.genericHeading') }}
       </h1>
       <p class="desc-error">
         {{
           isNotFound
-            ? 'O endereço acessado pode ter mudado ou não existir mais em rafaelleonan.com.br.'
-            : props.error?.statusMessage || 'Tente novamente em alguns instantes.'
+            ? t('error.notFoundDesc')
+            : props.error?.statusMessage || t('error.genericDesc')
         }}
       </p>
       <div class="actions-error">
         <button type="button" class="btn-error-back" @click="handleError">
           <span class="material-icons" aria-hidden="true">reply</span>
-          Voltar para o início
+          {{ t('error.backHome') }}
         </button>
       </div>
     </div>

@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import { onBeforeUnmount, watch } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { useSidebar } from '~/composables/useSidebar'
 import { useTheme } from '~/composables/useTheme'
 
 const isSidebarVisible = useSidebar()
 const { theme, toggleTheme } = useTheme()
+const { t } = useI18n()
 
 function toggleSidebar() {
   isSidebarVisible.value = !isSidebarVisible.value
@@ -35,60 +37,66 @@ onBeforeUnmount(() => {
 
 <template>
   <header :class="{ 'show-menu': isSidebarVisible }">
-    <nav aria-label="Navegação principal">
+    <nav :aria-label="t('nav.mainAria')">
       <div class="mobile-nav">
         <button
           type="button"
           class="menu-mobile"
           :aria-expanded="isSidebarVisible"
-          aria-label="Abrir ou fechar menu de navegação"
+          :aria-label="t('common.toggleMenuAria')"
           @click="toggleSidebar"
         >
           <span class="material-icons">{{ isSidebarVisible ? 'close' : 'menu' }}</span>
         </button>
-        <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
+        <nuxt-link to="/" class="homepage-logo" :aria-label="t('common.homeAriaLabel')" @click="closeSidebar">
           <BrandLogo :size="38" surface="dark" interactive muted />
         </nuxt-link>
-        <button
-          type="button"
-          class="switch-theme"
-          :class="{ light: theme === 'light' }"
-          :aria-label="theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'"
-          @click="toggleTheme"
-        >
-          <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
-        </button>
+        <div class="header-actions">
+          <LanguageSwitcher variant="header" />
+          <button
+            type="button"
+            class="switch-theme"
+            :class="{ light: theme === 'light' }"
+            :aria-label="theme === 'light' ? t('common.switchThemeDark') : t('common.switchThemeLight')"
+            @click="toggleTheme"
+          >
+            <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
+          </button>
+        </div>
       </div>
-      <nuxt-link to="/" class="homepage-logo" aria-label="Página inicial - Rafael Leonan" @click="closeSidebar">
+      <nuxt-link to="/" class="homepage-logo" :aria-label="t('common.homeAriaLabel')" @click="closeSidebar">
         <BrandLogo :size="42" surface="dark" interactive muted />
       </nuxt-link>
       <div class="nav-links">
         <nuxt-link to="/resume" @click="closeSidebar">
           <span class="material-icons" aria-hidden="true">wysiwyg</span>
-          <span>Resumo</span>
+          <span>{{ t('nav.resume') }}</span>
         </nuxt-link>
         <nuxt-link to="/certifications" @click="closeSidebar">
           <span class="material-icons" aria-hidden="true">card_membership</span>
-          <span>Certificações</span>
+          <span>{{ t('nav.certifications') }}</span>
         </nuxt-link>
         <nuxt-link to="/projects" @click="closeSidebar">
           <span class="material-icons" aria-hidden="true">code</span>
-          <span>Projetos</span>
+          <span>{{ t('nav.projects') }}</span>
         </nuxt-link>
         <nuxt-link to="/about" @click="closeSidebar">
           <span class="material-icons" aria-hidden="true">folder_shared</span>
-          <span>Sobre mim</span>
+          <span>{{ t('nav.about') }}</span>
         </nuxt-link>
       </div>
-      <button
-        type="button"
-        class="switch-theme"
-        :class="{ light: theme === 'light' }"
-        :aria-label="theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'"
-        @click="toggleTheme"
-      >
-        <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
-      </button>
+      <div class="header-actions header-actions--desktop">
+        <LanguageSwitcher variant="header" />
+        <button
+          type="button"
+          class="switch-theme"
+          :class="{ light: theme === 'light' }"
+          :aria-label="theme === 'light' ? t('common.switchThemeDark') : t('common.switchThemeLight')"
+          @click="toggleTheme"
+        >
+          <span class="material-icons">{{ theme === 'light' ? 'dark_mode' : 'light_mode' }}</span>
+        </button>
+      </div>
     </nav>
     <div class="click-to-close-menu-mobile" @click="closeSidebar"></div>
   </header>
@@ -217,6 +225,13 @@ header {
       }
     }
 
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     .switch-theme {
       width: 48px;
       height: 26px;
@@ -282,19 +297,21 @@ header {
       padding: 0;
 
       > .homepage-logo,
-      > .switch-theme {
+      > .header-actions--desktop {
         display: none;
       }
 
       .mobile-nav {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
         align-items: center;
+        gap: 8px;
         width: 100%;
         height: 100%;
-        padding: 10px 14px;
+        padding: 8px 12px;
 
         .menu-mobile {
+          justify-self: start;
           background: transparent;
           border: none;
           display: inline-flex;
@@ -302,15 +319,48 @@ header {
           align-items: center;
           cursor: pointer;
           padding: 4px;
+          flex-shrink: 0;
 
           .material-icons {
             color: $rl-app-blue-50;
           }
         }
 
-        .homepage-logo,
+        .homepage-logo {
+          justify-self: center;
+          display: inline-flex;
+          width: 42px;
+          height: 42px;
+        }
+
+        .header-actions {
+          justify-self: end;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+
         .switch-theme {
           display: flex;
+          width: 40px;
+          height: 22px;
+          padding: 2px;
+          flex-shrink: 0;
+
+          .material-icons {
+            width: 16px;
+            height: 16px;
+            font-size: 12px;
+          }
+
+          &.light .material-icons {
+            transform: translateX(0);
+          }
+
+          &:not(.light) .material-icons {
+            transform: translateX(18px);
+          }
         }
       }
 
@@ -374,7 +424,7 @@ header {
 
         .nav-links {
           z-index: 9;
-          max-height: 260px;
+          max-height: 340px;
 
           a {
             opacity: 1;
@@ -402,8 +452,11 @@ header {
     right: 0;
 
     nav {
+      gap: 8px;
+      padding: 10px 12px;
+
       .nav-links {
-        gap: 10px;
+        gap: 6px;
 
         a {
           gap: 4px;
@@ -411,6 +464,31 @@ header {
           padding: 4px 6px;
           height: auto;
           font-size: 11px;
+        }
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .switch-theme {
+        width: 40px;
+        height: 22px;
+        padding: 2px;
+        flex-shrink: 0;
+
+        .material-icons {
+          width: 16px;
+          height: 16px;
+          font-size: 12px;
+        }
+
+        &.light .material-icons {
+          transform: translateX(0);
+        }
+
+        &:not(.light) .material-icons {
+          transform: translateX(18px);
         }
       }
     }

@@ -1,5 +1,7 @@
 import type { PortfolioData } from '~/types/portfolio'
 import { SITE_URL } from '~/data/fallback-data'
+import { DEFAULT_LOCALE, LOCALE_META, type Locale } from '~/types/i18n'
+import { translateForLocale } from '~/composables/useI18n'
 
 const PAGE_WIDTH = 210 // A4 mm
 const PAGE_HEIGHT = 297
@@ -17,7 +19,14 @@ function sanitizeText(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-export async function buildResumePdfDocument(data: PortfolioData) {
+export async function buildResumePdfDocument(
+  data: PortfolioData,
+  locale: Locale = DEFAULT_LOCALE
+) {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translateForLocale(locale, key, params)
+  const intlLocale = LOCALE_META[locale]?.intlLocale ?? LOCALE_META[DEFAULT_LOCALE].intlLocale
+
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -84,7 +93,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   cursorY = headerHeight + 8
 
   // ===== RESUMO PROFISSIONAL =====
-  drawSectionHeading('Resumo Profissional')
+  drawSectionHeading(t('pdf.resumeSummary'))
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...COLOR_TEXT)
@@ -97,7 +106,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   cursorY += summaryLines.length * 4.4 + 3
 
   // ===== EXPERIÊNCIA PROFISSIONAL =====
-  drawSectionHeading('Experiência Profissional')
+  drawSectionHeading(t('pdf.resumeExperience'))
   for (const exp of data.experiences) {
     const summaryWrapped = doc.splitTextToSize(sanitizeText(exp.summary), CONTENT_WIDTH) as string[]
     const estimatedHeight = 12 + summaryWrapped.length * 4.2 + exp.highlights.length * 4.5 + 4
@@ -138,7 +147,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
     }
 
     if (exp.technologies.length > 0) {
-      const techLine = `Stack: ${exp.technologies.join(', ')}`
+      const techLine = t('pdf.resumeStack', { stack: exp.technologies.join(', ') })
       const techWrapped = doc.splitTextToSize(techLine, CONTENT_WIDTH) as string[]
       ensureSpace(techWrapped.length * 3.8 + 2)
       doc.setFont('helvetica', 'italic')
@@ -152,7 +161,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   }
 
   // ===== HABILIDADES TÉCNICAS =====
-  drawSectionHeading('Habilidades Técnicas')
+  drawSectionHeading(t('pdf.resumeSkills'))
   const compactCategories = data.technologies.slice(0, 6)
   for (const cat of compactCategories) {
     const names = cat.badges
@@ -196,7 +205,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   }
 
   // ===== PROJETOS EM DESTAQUE =====
-  drawSectionHeading('Projetos em Destaque')
+  drawSectionHeading(t('pdf.resumeProjects'))
   for (const project of data.projects.slice(0, 4)) {
     const cleanDesc = sanitizeText(project.description)
     const shortDesc = cleanDesc.length > 220 ? `${cleanDesc.slice(0, 217)}...` : cleanDesc
@@ -206,15 +215,16 @@ export async function buildResumePdfDocument(data: PortfolioData) {
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(9.5)
     doc.setTextColor(...COLOR_NAVY)
+    const titleWidth = doc.getTextWidth(project.title)
     doc.text(project.title, MARGIN_X, cursorY)
 
-    const techSummary = project.technologies.map((t) => t.name).slice(0, 5).join(' • ')
+    const techSummary = project.technologies.map((tech) => tech.name).slice(0, 5).join(' • ')
     if (techSummary) {
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(8.2)
       doc.setTextColor(...COLOR_GOLD)
       const w = doc.getTextWidth(techSummary)
-      if (w < CONTENT_WIDTH * 0.45) {
+      if (titleWidth + w + 6 < CONTENT_WIDTH) {
         doc.text(techSummary, PAGE_WIDTH - MARGIN_X - w, cursorY)
       }
     }
@@ -233,7 +243,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   }
 
   // ===== FORMAÇÃO ACADÊMICA =====
-  drawSectionHeading('Formação Acadêmica')
+  drawSectionHeading(t('pdf.resumeEducation'))
   for (const edu of data.education) {
     ensureSpace(11)
     doc.setFont('helvetica', 'bold')
@@ -257,7 +267,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
 
   // ===== CERTIFICAÇÕES & CURSOS RECENTES =====
   if (data.courses.length > 0) {
-    drawSectionHeading(`Certificações e Cursos (${data.courses.length} no portfólio)`)
+    drawSectionHeading(t('pdf.resumeCourses', { count: data.courses.length }))
     const sortedCourses = data.courses
       .slice()
       .sort((a, b) => Number(b.issuer_date || 0) - Number(a.issuer_date || 0))
@@ -279,7 +289,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
     doc.setFontSize(8)
     doc.setTextColor(...COLOR_MUTED)
     doc.text(
-      `Lista completa de certificações verificáveis disponível em ${SITE_URL}/certifications`,
+      t('pdf.resumeCoursesNote', { url: SITE_URL }),
       MARGIN_X,
       cursorY + 1.5
     )
@@ -287,7 +297,7 @@ export async function buildResumePdfDocument(data: PortfolioData) {
 
   // ===== RODAPÉ COM NUMERAÇÃO DE PÁGINAS =====
   const totalPages = doc.getNumberOfPages()
-  const generatedAt = new Intl.DateTimeFormat('pt-BR', {
+  const generatedAt = new Intl.DateTimeFormat(intlLocale, {
     month: '2-digit',
     year: 'numeric',
   }).format(new Date())
@@ -302,12 +312,12 @@ export async function buildResumePdfDocument(data: PortfolioData) {
     doc.setFontSize(7.8)
     doc.setTextColor(...COLOR_MUTED)
     doc.text(
-      `${data.profile.name} • Currículo gerado dinamicamente via ${SITE_URL} (${generatedAt})`,
+      t('pdf.resumeFooter', { name: data.profile.name, url: SITE_URL, date: generatedAt }),
       MARGIN_X,
       PAGE_HEIGHT - 7.5
     )
 
-    const pageLabel = `Página ${page} de ${totalPages}`
+    const pageLabel = t('pdf.pageOf', { page, total: totalPages })
     const pageLabelWidth = doc.getTextWidth(pageLabel)
     doc.text(pageLabel, PAGE_WIDTH - MARGIN_X - pageLabelWidth, PAGE_HEIGHT - 7.5)
   }
@@ -315,13 +325,19 @@ export async function buildResumePdfDocument(data: PortfolioData) {
   return doc
 }
 
-export async function downloadResumePdf(data: PortfolioData): Promise<void> {
-  const doc = await buildResumePdfDocument(data)
-  doc.save('CURRICULO_RAFAEL_LEONAN_ABREU_RODRIGUES.pdf')
+export async function downloadResumePdf(
+  data: PortfolioData,
+  locale: Locale = DEFAULT_LOCALE
+): Promise<void> {
+  const doc = await buildResumePdfDocument(data, locale)
+  doc.save(translateForLocale(locale, 'pdf.resumeFileName'))
 }
 
-export async function generateResumePdfBlobUrl(data: PortfolioData): Promise<string> {
-  const doc = await buildResumePdfDocument(data)
+export async function generateResumePdfBlobUrl(
+  data: PortfolioData,
+  locale: Locale = DEFAULT_LOCALE
+): Promise<string> {
+  const doc = await buildResumePdfDocument(data, locale)
   const blob = doc.output('blob')
   return URL.createObjectURL(blob)
 }

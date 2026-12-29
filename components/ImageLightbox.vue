@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { useOptionsImage } from '~/composables/useOptionsImage'
+
+const { t } = useI18n()
 
 const MIN_SCALE = 1
 const MAX_SCALE = 4
@@ -422,7 +425,7 @@ onBeforeUnmount(() => {
         class="lightbox"
         role="dialog"
         aria-modal="true"
-        :aria-label="currentItem.alt || 'Visualização ampliada da imagem'"
+        :aria-label="currentItem.alt || t('lightbox.defaultAria')"
         @click.self="closeModal"
       >
         <!-- Barra superior fixa -->
@@ -434,13 +437,13 @@ onBeforeUnmount(() => {
             <span class="lightbox__title">{{ currentItem.alt }}</span>
           </div>
 
-          <div class="lightbox__controls" role="group" aria-label="Controles de zoom">
+          <div class="lightbox__controls" role="group" :aria-label="t('lightbox.zoomControlsAria')">
             <button
               type="button"
               class="lightbox__btn"
               :disabled="!canZoomOut"
-              aria-label="Diminuir zoom"
-              title="Diminuir zoom (-)"
+              :aria-label="t('lightbox.zoomOut')"
+              :title="t('lightbox.zoomOutTitle')"
               @click="zoomOut"
             >
               <span class="material-icons" aria-hidden="true">zoom_out</span>
@@ -452,8 +455,8 @@ onBeforeUnmount(() => {
               type="button"
               class="lightbox__btn"
               :disabled="!canZoomIn"
-              aria-label="Aumentar zoom"
-              title="Aumentar zoom (+)"
+              :aria-label="t('lightbox.zoomIn')"
+              :title="t('lightbox.zoomInTitle')"
               @click="zoomIn"
             >
               <span class="material-icons" aria-hidden="true">zoom_in</span>
@@ -463,8 +466,8 @@ onBeforeUnmount(() => {
               type="button"
               class="lightbox__btn lightbox__btn--reset"
               :disabled="!canZoomOut"
-              aria-label="Resetar zoom para 100%"
-              title="Resetar zoom (1:1)"
+              :aria-label="t('lightbox.resetZoom')"
+              :title="t('lightbox.resetZoomTitle')"
               @click="resetZoom"
             >
               1:1
@@ -474,8 +477,8 @@ onBeforeUnmount(() => {
               ref="closeButtonRef"
               type="button"
               class="lightbox__btn lightbox__btn--close"
-              aria-label="Fechar visualizador"
-              title="Fechar (Esc)"
+              :aria-label="t('lightbox.closeViewer')"
+              :title="t('lightbox.closeTitle')"
               @click="closeModal"
             >
               <span class="material-icons" aria-hidden="true">close</span>
@@ -505,8 +508,8 @@ onBeforeUnmount(() => {
             v-if="hasMultiple"
             type="button"
             class="lightbox__nav lightbox__nav--prev"
-            aria-label="Imagem anterior"
-            title="Anterior (←)"
+            :aria-label="t('lightbox.prevImage')"
+            :title="t('lightbox.prevTitle')"
             @click.stop="prevImage"
           >
             <span class="material-icons" aria-hidden="true">chevron_left</span>
@@ -532,8 +535,8 @@ onBeforeUnmount(() => {
             v-if="hasMultiple"
             type="button"
             class="lightbox__nav lightbox__nav--next"
-            aria-label="Próxima imagem"
-            title="Próxima (→)"
+            :aria-label="t('lightbox.nextImage')"
+            :title="t('lightbox.nextTitle')"
             @click.stop="nextImage"
           >
             <span class="material-icons" aria-hidden="true">chevron_right</span>
@@ -542,10 +545,10 @@ onBeforeUnmount(() => {
 
         <footer class="lightbox__hint">
           <span class="lightbox__hint-desktop">
-            Scroll ou duplo clique para zoom • Arraste para mover • Setas para navegar • Esc para fechar
+            {{ t('lightbox.hintDesktop') }}
           </span>
           <span class="lightbox__hint-mobile">
-            Pinça ou duplo toque para zoom • Arraste para mover
+            {{ t('lightbox.hintMobile') }}
           </span>
         </footer>
       </div>

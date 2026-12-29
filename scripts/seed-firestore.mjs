@@ -72,6 +72,7 @@ async function loadPortfolioSourceData() {
     homepageMod,
     aboutMod,
     legalMod,
+    translationsMod,
   ] = await Promise.all([
     jiti.import(path.join(rootDir, 'services/firebase/collections.ts')),
     jiti.import(path.join(rootDir, 'data/fallback-data.ts')),
@@ -80,6 +81,7 @@ async function loadPortfolioSourceData() {
     jiti.import(path.join(rootDir, 'data/mock-homepage.ts')),
     jiti.import(path.join(rootDir, 'data/mock-about.ts')),
     jiti.import(path.join(rootDir, 'data/legal-documents.ts')),
+    jiti.import(path.join(rootDir, 'data/translations.ts')),
   ])
 
   const { FIRESTORE_COLLECTIONS, PROFILE_DOC_ID } = collectionsMod
@@ -89,6 +91,15 @@ async function loadPortfolioSourceData() {
   const { MockTechnologies, MockTrajectories } = homepageMod
   const { MockSoftSkills } = aboutMod
   const { FALLBACK_LEGAL_DOCUMENTS } = legalMod
+  const {
+    PROFILE_TRANSLATIONS,
+    EXPERIENCES_TRANSLATIONS,
+    EDUCATION_TRANSLATIONS,
+    PROJECTS_TRANSLATIONS,
+    TECHNOLOGIES_TRANSLATIONS,
+    SOFT_SKILLS_TRANSLATIONS,
+    LEGAL_DOCUMENTS_TRANSLATIONS,
+  } = translationsMod
 
   return [
     {
@@ -96,7 +107,10 @@ async function loadPortfolioSourceData() {
       documents: [
         {
           id: PROFILE_DOC_ID,
-          data: stripUndefined(FALLBACK_PROFILE),
+          data: stripUndefined({
+            ...FALLBACK_PROFILE,
+            translations: PROFILE_TRANSLATIONS,
+          }),
         },
       ],
     },
@@ -104,14 +118,22 @@ async function loadPortfolioSourceData() {
       collection: FIRESTORE_COLLECTIONS.EXPERIENCES,
       documents: FALLBACK_EXPERIENCES.map((exp, idx) => ({
         id: exp.id,
-        data: stripUndefined({ ...exp, order: exp.order ?? idx + 1 }),
+        data: stripUndefined({
+          ...exp,
+          order: exp.order ?? idx + 1,
+          translations: EXPERIENCES_TRANSLATIONS[exp.id],
+        }),
       })),
     },
     {
       collection: FIRESTORE_COLLECTIONS.EDUCATION,
       documents: FALLBACK_EDUCATION.map((edu, idx) => ({
         id: edu.id,
-        data: stripUndefined({ ...edu, order: edu.order ?? idx + 1 }),
+        data: stripUndefined({
+          ...edu,
+          order: edu.order ?? idx + 1,
+          translations: EDUCATION_TRANSLATIONS[edu.id],
+        }),
       })),
     },
     {
@@ -127,11 +149,13 @@ async function loadPortfolioSourceData() {
             ...project,
             current_index: 0,
             order: project.order ?? idx + 1,
+            translations: PROJECTS_TRANSLATIONS[docId],
           }),
         }
       }),
     },
     {
+      // Fase 1: courses mantém fallback pt-BR (compatível com merge: true para traduções futuras)
       collection: FIRESTORE_COLLECTIONS.COURSES,
       documents: MockCertificates.map((course) => ({
         id: course.id,
@@ -140,15 +164,20 @@ async function loadPortfolioSourceData() {
     },
     {
       collection: FIRESTORE_COLLECTIONS.TECHNOLOGIES,
-      documents: MockTechnologies.map((category, idx) => ({
-        id: category.id || slugifyId(category.title),
-        data: stripUndefined({
-          ...category,
-          order: category.order ?? idx + 1,
-        }),
-      })),
+      documents: MockTechnologies.map((category, idx) => {
+        const docId = category.id || slugifyId(category.title)
+        return {
+          id: docId,
+          data: stripUndefined({
+            ...category,
+            order: category.order ?? idx + 1,
+            translations: TECHNOLOGIES_TRANSLATIONS[docId],
+          }),
+        }
+      }),
     },
     {
+      // Fase 1: trajectories mantém fallback pt-BR (compatível com merge: true para traduções futuras)
       collection: FIRESTORE_COLLECTIONS.TRAJECTORIES,
       documents: MockTrajectories.map((item) => ({
         id: String(item.year),
@@ -159,14 +188,20 @@ async function loadPortfolioSourceData() {
       collection: FIRESTORE_COLLECTIONS.SOFT_SKILLS,
       documents: MockSoftSkills.map((skill) => ({
         id: skill.id,
-        data: stripUndefined(skill),
+        data: stripUndefined({
+          ...skill,
+          translations: SOFT_SKILLS_TRANSLATIONS[skill.id],
+        }),
       })),
     },
     {
       collection: FIRESTORE_COLLECTIONS.LEGAL_DOCUMENTS,
       documents: Object.entries(FALLBACK_LEGAL_DOCUMENTS).map(([slug, doc]) => ({
         id: slug, // 'privacy' e 'terms'
-        data: stripUndefined(doc),
+        data: stripUndefined({
+          ...doc,
+          translations: LEGAL_DOCUMENTS_TRANSLATIONS[slug],
+        }),
       })),
     },
   ]

@@ -71,6 +71,9 @@
 
         .tag {
           text-wrap: nowrap;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
           font-size: $rl-app-desktop-fs-xxs;
           font-weight: 600;
           padding: 2px 4px;

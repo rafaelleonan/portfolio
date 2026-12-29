@@ -1,6 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { SITE_URL } from '~/data/fallback-data'
 import { MockProjects } from '~/data/mock-projects'
+import { useI18n } from '~/composables/useI18n'
 
 export interface UseSeoOptions {
   /** Quando true, usa o título exatamente como informado sem anexar "| Rafael Leonan". */
@@ -9,41 +10,14 @@ export interface UseSeoOptions {
   pageType?: 'ProfilePage' | 'CollectionPage' | 'AboutPage' | 'WebPage'
 }
 
-const SEGMENT_LABELS: Record<string, string> = {
-  projects: 'Projetos',
-  certifications: 'Certificações',
-  resume: 'Resumo',
-  about: 'Sobre mim',
-  privacy: 'Política de Privacidade',
-  terms: 'Termos de Uso',
+const SEGMENT_KEYS: Record<string, string> = {
+  projects: 'nav.projects',
+  certifications: 'nav.certifications',
+  resume: 'nav.resume',
+  about: 'nav.about',
+  privacy: 'nav.privacy',
+  terms: 'nav.terms',
 }
-
-const SITE_NAVIGATION_ITEMS = [
-  {
-    name: 'Projetos',
-    description:
-      'Explore meus principais projetos desenvolvidos: APIs RESTful, aplicações web, mobile e soluções full stack.',
-    url: `${SITE_URL}/projects`,
-  },
-  {
-    name: 'Certificações',
-    description:
-      'Formações, certificações em tecnologia e especializações em desenvolvimento de software.',
-    url: `${SITE_URL}/certifications`,
-  },
-  {
-    name: 'Resumo',
-    description:
-      'Resumo profissional, trajetória, habilidades técnicas, Docker, AWS, bancos de dados e currículo em PDF.',
-    url: `${SITE_URL}/resume`,
-  },
-  {
-    name: 'Sobre mim',
-    description:
-      'Conheça minha trajetória como desenvolvedor full stack, formação acadêmica e história profissional.',
-    url: `${SITE_URL}/about`,
-  },
-]
 
 export const useSeo = (
   titleInput: MaybeRefOrGetter<string>,
@@ -53,30 +27,53 @@ export const useSeo = (
   options?: UseSeoOptions
 ) => {
   const route = useRoute()
+  const { t, htmlLang, ogLocale, alternateOgLocales } = useI18n()
   const basePath = SITE_URL
   const defaultImage = `${basePath}/og-image.png`
 
-  const rawTitle = computed(() => toValue(titleInput) || 'Rafael Leonan — Desenvolvedor Full Stack')
+  const rawTitle = computed(() => toValue(titleInput) || t('seo.defaultTitle'))
   const useFullTitle = Boolean(options?.fullTitle)
   const resolvedOgTitle = computed(() =>
     useFullTitle ? rawTitle.value : `${rawTitle.value} | Rafael Leonan`
   )
-  const description = computed(
-    () =>
-      toValue(descriptionInput) ||
-      'Sou desenvolvedor full stack com experiência em APIs RESTful, serviços agendados (Cron Service), Webhooks, mensageria (Kafka, AWS SQS), web e mobile.'
-  )
+  const description = computed(() => toValue(descriptionInput) || t('seo.defaultDesc'))
   const image = computed(() => toValue(imageInput) || defaultImage)
+  const ogImageAlt = computed(() => t('seo.ogImageAlt'))
+  const keywords = computed(() => t('seo.keywords'))
 
   const canonicalUrl = computed(() => {
     const cleanPath = route.path === '/' ? '' : route.path.replace(/\/+$/, '')
     return `${basePath}${cleanPath}`
   })
 
+  const siteNavigationItems = computed(() => [
+    {
+      name: t('nav.projects'),
+      description: t('seo.navDescriptions.projects'),
+      url: `${SITE_URL}/projects`,
+    },
+    {
+      name: t('nav.certifications'),
+      description: t('seo.navDescriptions.certifications'),
+      url: `${SITE_URL}/certifications`,
+    },
+    {
+      name: t('nav.resume'),
+      description: t('seo.navDescriptions.resume'),
+      url: `${SITE_URL}/resume`,
+    },
+    {
+      name: t('nav.about'),
+      description: t('seo.navDescriptions.about'),
+      url: `${SITE_URL}/about`,
+    },
+  ])
+
   const scripts = computed(() => {
     const pathArray = route.path.split('/').filter(Boolean)
     const pageUrl = canonicalUrl.value
     const pageType = options?.pageType ?? (route.path === '/' ? 'ProfilePage' : 'WebPage')
+    const currentLang = htmlLang.value
 
     const breadcrumbList = {
       '@type': 'BreadcrumbList',
@@ -85,12 +82,13 @@ export const useSeo = (
         {
           '@type': 'ListItem',
           position: 1,
-          name: 'Início',
+          name: t('nav.home'),
           item: `${basePath}/`,
         },
         ...pathArray.map((segment, index) => {
           const isLast = index === pathArray.length - 1
-          const mappedLabel = SEGMENT_LABELS[segment.toLowerCase()]
+          const mappedKey = SEGMENT_KEYS[segment.toLowerCase()]
+          const mappedLabel = mappedKey ? t(mappedKey) : undefined
           const fallbackLabel =
             isLast && pathArray[0] === 'projects' && index > 0
               ? rawTitle.value
@@ -110,11 +108,10 @@ export const useSeo = (
       '@type': 'Person',
       '@id': `${basePath}/#person`,
       name: 'Rafael Leonan',
-      jobTitle: 'Desenvolvedor Full Stack',
+      jobTitle: t('seo.personJobTitle'),
       url: `${basePath}/`,
       image: `${basePath}/images/1629036542049_2.jpg`,
-      description:
-        'Desenvolvedor Full Stack em Fortaleza, Ceará, com experiência em APIs RESTful, Cron Services, Webhooks, Kafka, AWS SQS, Vue.js, Nuxt, TypeScript, Go, Ruby on Rails, Flutter, PostgreSQL, Docker e Firebase.',
+      description: t('seo.personDescription'),
       worksFor: {
         '@type': 'Organization',
         name: 'Fix Pay',
@@ -131,7 +128,7 @@ export const useSeo = (
         },
       ],
       knowsAbout: [
-        'Desenvolvimento Full Stack',
+        'Full Stack Development',
         'APIs RESTful',
         'Vue.js',
         'Nuxt',
@@ -164,11 +161,10 @@ export const useSeo = (
       '@type': 'WebSite',
       '@id': `${basePath}/#website`,
       name: 'Rafael Leonan',
-      alternateName: ['Rafael Leonan — Desenvolvedor Full Stack', 'rafaelleonan.com.br'],
+      alternateName: [t('seo.websiteAlternate'), 'rafaelleonan.com.br'],
       url: `${basePath}/`,
-      description:
-        'Portfólio oficial de Rafael Leonan — Desenvolvedor Full Stack em Fortaleza/CE.',
-      inLanguage: 'pt-BR',
+      description: t('seo.websiteDescription'),
+      inLanguage: currentLang,
       publisher: {
         '@id': `${basePath}/#person`,
       },
@@ -185,7 +181,7 @@ export const useSeo = (
       url: pageUrl,
       name: resolvedOgTitle.value,
       description: description.value,
-      inLanguage: 'pt-BR',
+      inLanguage: currentLang,
       isPartOf: {
         '@id': `${basePath}/#website`,
       },
@@ -210,8 +206,8 @@ export const useSeo = (
     const siteNavigationSchema = {
       '@type': 'ItemList',
       '@id': `${basePath}/#navigation`,
-      name: 'Navegação principal — Rafael Leonan',
-      itemListElement: SITE_NAVIGATION_ITEMS.map((item, index) => ({
+      name: t('seo.navigationName'),
+      itemListElement: siteNavigationItems.value.map((item, index) => ({
         '@type': 'SiteNavigationElement',
         position: index + 1,
         name: item.name,
@@ -223,7 +219,7 @@ export const useSeo = (
     const projectsItemListSchema = {
       '@type': 'ItemList',
       '@id': `${basePath}/projects#list`,
-      name: 'Projetos de Rafael Leonan',
+      name: t('seo.projectsListName'),
       itemListElement: MockProjects.map((project, index) => ({
         '@type': 'ListItem',
         position: index + 1,
@@ -270,35 +266,34 @@ export const useSeo = (
     ogDescription: description,
     ogUrl: canonicalUrl,
     ogType: 'website',
-    ogLocale: 'pt_BR',
+    ogLocale,
+    ogLocaleAlternate: alternateOgLocales,
     ogImage: image,
     ogImageSecureUrl: image,
     ogImageType: 'image/png',
     ogImageWidth: 1200,
     ogImageHeight: 630,
-    ogImageAlt: 'Rafael Leonan — Desenvolvedor Full Stack',
+    ogImageAlt,
     ogSiteName: 'Rafael Leonan',
     twitterCard: 'summary_large_image',
     twitterTitle: resolvedOgTitle,
     twitterDescription: description,
     twitterImage: image,
-    twitterImageAlt: 'Rafael Leonan — Desenvolvedor Full Stack',
+    twitterImageAlt: ogImageAlt,
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
-    keywords:
-      'Rafael Leonan, rafaelleonan.com.br, Portfólio, Projetos, Desenvolvedor Fullstack, Desenvolvedor Full Stack, Software Developer, Web Developer, Flutter, Vue.js, Nuxt, Go, Ruby, Rails, JavaScript, TypeScript, PostgreSQL, MySQL, Kafka, AWS, Docker, Firebase, Frontend, Backend',
+    keywords,
   })
 
+  // Fase 1: sem hreflang na mesma URL canônica (evita sinalização inválida para crawlers)
   useHead(() => ({
     htmlAttrs: {
-      lang: 'pt-BR',
+      lang: htmlLang.value,
     },
     titleTemplate: (titleChunk?: string) => {
       if (useFullTitle && titleChunk) {
         return titleChunk
       }
-      return titleChunk
-        ? `${titleChunk} | Rafael Leonan`
-        : 'Rafael Leonan — Desenvolvedor Full Stack | Portfólio'
+      return titleChunk ? `${titleChunk} | Rafael Leonan` : t('seo.defaultTitle')
     },
     link: [
       {

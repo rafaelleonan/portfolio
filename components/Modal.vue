@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { useModal } from '~/composables/useModal'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   id: string
@@ -66,7 +69,7 @@ onBeforeUnmount(() => {
         class="modal-backdrop"
         role="dialog"
         aria-modal="true"
-        :aria-label="title || 'Modal'"
+        :aria-label="title || t('common.modalFallback')"
         @click.self="noCloseModalClickBackdrop ? null : handleCancel()"
       >
         <div
@@ -80,7 +83,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="modal-close-btn"
-                aria-label="Fechar modal"
+                :aria-label="t('common.closeModal')"
                 @click="handleCancel"
               >
                 <span class="material-icons">close</span>
@@ -94,8 +97,8 @@ onBeforeUnmount(() => {
 
           <footer v-if="!hiddenFooter" class="modal-footer">
             <slot name="footer">
-              <button type="button" class="btn-cancel" @click="handleCancel">Cancelar</button>
-              <button type="button" class="btn-confirm" @click="handleConfirm">Confirmar</button>
+              <button type="button" class="btn-cancel" @click="handleCancel">{{ t('common.cancel') }}</button>
+              <button type="button" class="btn-confirm" @click="handleConfirm">{{ t('common.confirm') }}</button>
             </slot>
           </footer>
         </div>

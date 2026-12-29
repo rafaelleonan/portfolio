@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
 
 interface PdfDocumentProxy {
   getPage: (pageNumber: number) => Promise<{
@@ -43,7 +46,7 @@ const loadPdf = async () => {
     canvas.width = viewport.width
     await page.render({ canvasContext: context, viewport }).promise
   } catch {
-    errorMessage.value = 'Não foi possível renderizar o PDF.'
+    errorMessage.value = t('pdf.renderError')
   }
 }
 

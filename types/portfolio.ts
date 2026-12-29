@@ -1,4 +1,8 @@
+import type { SecondaryLocale } from '~/types/i18n'
+
 export type DataSource = 'firestore' | 'cache' | 'fallback'
+
+export type LocalizedTranslations<T> = Partial<Record<SecondaryLocale, T>>
 
 export interface CacheEnvelope<T> {
   data: T
@@ -13,6 +17,15 @@ export interface SocialLink {
   url: string
   icon: string
   type: 'social' | 'contact'
+}
+
+export interface ProfileTranslation {
+  role?: string
+  headline?: string
+  bio?: string
+  resumeSummary?: string
+  location?: string
+  country?: string
 }
 
 export interface Profile {
@@ -33,6 +46,16 @@ export interface Profile {
   ogImage: string
   availableForFreelance: boolean
   links: SocialLink[]
+  translations?: LocalizedTranslations<ProfileTranslation>
+}
+
+export interface ExperienceTranslation {
+  role?: string
+  period?: string
+  contractType?: string
+  location?: string
+  summary?: string
+  highlights?: string[]
 }
 
 export interface Experience {
@@ -49,6 +72,14 @@ export interface Experience {
   highlights: string[]
   technologies: string[]
   order: number
+  translations?: LocalizedTranslations<ExperienceTranslation>
+}
+
+export interface EducationTranslation {
+  title?: string
+  level?: string
+  duration?: string
+  status?: string
 }
 
 export interface Education {
@@ -60,11 +91,17 @@ export interface Education {
   status: string
   image: string
   order: number
+  translations?: LocalizedTranslations<EducationTranslation>
 }
 
 export interface CourseTech {
   tag: string
   name: string
+}
+
+export interface CourseTranslation {
+  title?: string
+  description?: string
 }
 
 export interface Course {
@@ -79,6 +116,7 @@ export interface Course {
   hours?: string
   techs: CourseTech[]
   tags: string[]
+  translations?: LocalizedTranslations<CourseTranslation>
 }
 
 export interface BadgeTech {
@@ -88,11 +126,16 @@ export interface BadgeTech {
   proficiency_level?: number
 }
 
+export interface BadgeCategoryTranslation {
+  title?: string
+}
+
 export interface BadgeCategory {
   id?: string
   title: string
   order?: number
   badges: BadgeTech[]
+  translations?: LocalizedTranslations<BadgeCategoryTranslation>
 }
 
 export interface TrajectoryItemLink {
@@ -106,11 +149,22 @@ export interface TrajectoryBlock {
   text: string
 }
 
+export interface TrajectoryTranslation {
+  text?: string
+  html?: TrajectoryBlock[]
+}
+
 export interface Trajectory {
   id?: string
   text: string
   year: string
   html: TrajectoryBlock[]
+  translations?: LocalizedTranslations<TrajectoryTranslation>
+}
+
+export interface SoftSkillTranslation {
+  label?: string
+  description?: string
 }
 
 export interface SoftSkill {
@@ -119,6 +173,7 @@ export interface SoftSkill {
   description: string
   icon: string
   level: number
+  translations?: LocalizedTranslations<SoftSkillTranslation>
 }
 
 export interface SoftSkillFeedback {
@@ -216,6 +271,21 @@ export type ProjectCategory =
   | 'Fullstack'
   | 'Design'
 
+export interface ProjectSectionTranslation {
+  id?: number
+  title?: string
+}
+
+export interface ProjectTranslation {
+  title?: string
+  description?: string
+  architectureSummary?: string
+  highlights?: string[]
+  post_date?: string
+  sectionTitles?: Record<string, string>
+  sections?: ProjectSection[]
+}
+
 export interface Project {
   id: number
   slug_hash: string
@@ -235,6 +305,7 @@ export interface Project {
   updated_at?: string
   featured?: boolean
   order?: number
+  translations?: LocalizedTranslations<ProjectTranslation>
 }
 
 export type LegalDocumentSlug = 'privacy' | 'terms'
@@ -244,6 +315,15 @@ export interface LegalSection {
   heading: string
   paragraphs: string[]
   items?: string[]
+}
+
+export interface LegalDocumentTranslation {
+  title?: string
+  subtitle?: string
+  updatedAt?: string
+  effectiveDate?: string
+  summary?: string
+  sections?: LegalSection[]
 }
 
 export interface LegalDocument {
@@ -256,6 +336,7 @@ export interface LegalDocument {
   summary: string
   contactEmail: string
   sections: LegalSection[]
+  translations?: LocalizedTranslations<LegalDocumentTranslation>
 }
 
 export interface PortfolioData {

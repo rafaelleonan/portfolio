@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import SplashScreen from '~/components/SplashScreen.vue'
 import { useDynamicFavicon } from '~/composables/useDynamicFavicon'
+import { useI18n } from '~/composables/useI18n'
 import { useLoadingController } from '~/composables/useLoading'
 import { usePortfolioData } from '~/composables/usePortfolioData'
 import { useTheme } from '~/composables/useTheme'
@@ -9,6 +10,7 @@ import { useTheme } from '~/composables/useTheme'
 const MIN_SPLASH_DURATION_MS = 3100
 
 useDynamicFavicon()
+const { t, hydrateLocale } = useI18n()
 const loader = useLoadingController()
 const { loadPortfolioData, profile, projects } = usePortfolioData()
 
@@ -50,7 +52,7 @@ const preloadCriticalAssets = async (urls: string[]): Promise<void> => {
         loader.updateStageProgress(
           'assets',
           completed / total,
-          `Carregando assets críticos (${completed}/${total})...`
+          t('loading.stageAssetsProgress', { completed, total })
         )
         resolve()
       }
@@ -78,7 +80,7 @@ const waitSmoothRemainingReadingTime = (remainingMs: number): Promise<void> => {
   return new Promise((resolve) => {
     clearSplashTimers()
     const start = performance.now()
-    loader.startStage('ready', 'Preparando experiência...')
+    loader.startStage('ready', t('loading.stagePreparing'))
 
     readingProgressTimer = setInterval(() => {
       if (loader.hasCompletedInitialLoad.value || loader.dismissedByUser.value) {
@@ -92,7 +94,7 @@ const waitSmoothRemainingReadingTime = (remainingMs: number): Promise<void> => {
       loader.updateStageProgress(
         'ready',
         ratio,
-        ratio >= 0.92 ? 'Tudo pronto!' : 'Preparando experiência...'
+        ratio >= 0.92 ? t('loading.allReady') : t('loading.stagePreparing')
       )
 
       if (ratio >= 1) {
@@ -105,6 +107,7 @@ const waitSmoothRemainingReadingTime = (remainingMs: number): Promise<void> => {
 
 onMounted(async () => {
   useTheme()
+  hydrateLocale()
 
   // Guarda explícita: executa uma única vez por carregamento/reload completo da página.
   // Navegações SPA internas ou remounts nunca reabrem a SplashScreen.
@@ -117,14 +120,14 @@ onMounted(async () => {
   document.body.classList.add('overflow--hidden')
 
   try {
-    loader.startStage('init', 'Inicializando tema e preferências...')
+    loader.startStage('init', t('loading.stageInitPrefs'))
     loader.completeStage('init')
 
-    loader.startStage('data', 'Sincronizando dados do portfólio...')
+    loader.startStage('data', t('loading.stageDataSync'))
     await loadPortfolioData()
     loader.completeStage('data')
 
-    loader.startStage('assets', 'Preparando assets críticos...')
+    loader.startStage('assets', t('loading.stageAssets'))
     const criticalAssets: string[] = [profile.value.photoUrl, '/og-image.png']
     const firstProjectImage = projects.value[0]?.images?.[0]?.src
     if (firstProjectImage) {
