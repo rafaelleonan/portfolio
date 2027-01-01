@@ -6,17 +6,17 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Somente provedores Google ou Apple podem ser administradores (sem anônimo/senha)
+    // Somente Google permitido por enquanto (adicione 'apple.com' quando habilitar Apple Developer)
     function isAllowedAdminProvider() {
       return isSignedIn()
-        && request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com'];
+        && request.auth.token.firebase.sign_in_provider in ['google.com'];
     }
 
-    // Verifica existência do documento admins/{uid} ativo no Firestore
+    // Verifica existência do documento admins/{uid} explicitamente ativo no Firestore
     function isAdmin() {
       return isAllowedAdminProvider()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false;
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
 
     // Coleção de administradores
@@ -27,7 +27,7 @@ service cloud.firestore {
 
     // Auditoria de tentativas de login (append-only pelo próprio uid, leitura somente admin)
     match /auth_audit_logs/{logId} {
-      allow create: if isSignedIn()
+      allow create: if isAllowedAdminProvider()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status in ['allowed', 'denied'];
       allow read: if isAdmin();
