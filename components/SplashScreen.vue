@@ -61,6 +61,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useLoadingController } from '~/composables/useLoading'
+import { usePortfolioData } from '~/composables/usePortfolioData'
 
 interface QuoteItem {
   html: string
@@ -68,8 +69,18 @@ interface QuoteItem {
   referencia?: string
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 const { t, tm } = useI18n()
 const { isLoading, progress, stageLabel, dismiss } = useLoadingController()
+const { splashPhrases } = usePortfolioData()
 
 const handleDismissSplash = () => {
   dismiss(true)
@@ -81,7 +92,17 @@ let rafId: number | null = null
 let phraseIntervalId: ReturnType<typeof setInterval> | null = null
 let fontsFallbackTimer: ReturnType<typeof setTimeout> | null = null
 
-const quotes = computed<QuoteItem[]>(() => tm<QuoteItem[]>('loading.quotes') || [])
+const quotes = computed<QuoteItem[]>(() => {
+  const remote = splashPhrases.value
+  if (remote.length > 0) {
+    return remote.map((item) => ({
+      html: `<i>"${escapeHtml(item.text)}"</i>`,
+      autor: item.author || 'Rafael Leonan',
+      referencia: item.reference || undefined,
+    }))
+  }
+  return tm<QuoteItem[]>('loading.quotes') || []
+})
 const loadingPhrases = computed<string[]>(() => tm<string[]>('loading.phrases') || [])
 
 function pickIndexWithoutRepeat(length: number, storageKey: string): number {
@@ -167,6 +188,15 @@ const animateProgressTo = (target: number) => {
 
   rafId = requestAnimationFrame(step)
 }
+
+watch(
+  () => quotes.value.length,
+  (len) => {
+    if (len > 0 && currentQuoteIndex.value >= len) {
+      currentQuoteIndex.value = pickIndexWithoutRepeat(len, 'rl_last_quote_idx')
+    }
+  }
+)
 
 watch(progress, (next) => {
   animateProgressTo(next)

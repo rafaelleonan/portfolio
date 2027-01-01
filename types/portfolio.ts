@@ -339,6 +339,15 @@ export interface LegalDocument {
   translations?: LocalizedTranslations<LegalDocumentTranslation>
 }
 
+export interface SplashPhrase {
+  id: string
+  text: string
+  author: string
+  reference?: string
+  active: boolean
+  order: number
+}
+
 export interface PortfolioData {
   profile: Profile
   experiences: Experience[]
@@ -348,6 +357,7 @@ export interface PortfolioData {
   technologies: BadgeCategory[]
   trajectories: Trajectory[]
   softSkills: SoftSkill[]
+  splashPhrases?: SplashPhrase[]
   legalDocuments: Record<LegalDocumentSlug, LegalDocument>
 }
 

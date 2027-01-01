@@ -10,6 +10,7 @@ export const FIRESTORE_COLLECTIONS = {
   SOFT_SKILL_FEEDBACK: 'soft_skill_feedback',
   CONTACT_MESSAGES: 'messages_contact',
   LEGAL_DOCUMENTS: 'legal_documents',
+  SPLASH_PHRASES: 'splash_phrases',
 } as const
 
 export const PROFILE_DOC_ID = 'main'

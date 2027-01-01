@@ -21,6 +21,7 @@ import type {
   Project,
   SoftSkill,
   SoftSkillFeedback,
+  SplashPhrase,
   Trajectory,
 } from '~/types/portfolio'
 import { FIRESTORE_COLLECTIONS, PROFILE_DOC_ID } from '~/services/firebase/collections'
@@ -160,6 +161,7 @@ export function getFallbackPortfolioData(): PortfolioData {
     technologies,
     trajectories: cloneData(MockTrajectories),
     softSkills,
+    splashPhrases: [],
     legalDocuments,
   }
 }
@@ -453,6 +455,7 @@ export async function loadPortfolioBundle(
     technologiesRes,
     trajectoriesRes,
     softSkillsRes,
+    splashPhrasesRes,
     legalDocsRes,
   ] = await Promise.all([
     fetchProfileWithFallback(db, fallbackBundle.profile, bypass),
@@ -618,6 +621,25 @@ export async function loadPortfolioBundle(
           translations: mergeTranslations(item.translations, SOFT_SKILLS_TRANSLATIONS[item.id]),
         }))
     ),
+    fetchCollectionWithFallback<SplashPhrase>(
+      db,
+      FIRESTORE_COLLECTIONS.SPLASH_PHRASES,
+      'splash_phrases',
+      [],
+      (id, data) => {
+        if (data.active === false || !data.text) return null
+        return {
+          id,
+          text: String(data.text),
+          author: String(data.author ?? ''),
+          reference: data.reference ? String(data.reference) : undefined,
+          active: true,
+          order: typeof data.order === 'number' ? data.order : 99,
+        }
+      },
+      (a, b) => a.order - b.order,
+      bypass
+    ),
     fetchLegalDocumentsWithFallback(db, fallbackBundle.legalDocuments, bypass),
   ])
 
@@ -630,6 +652,7 @@ export async function loadPortfolioBundle(
     technologiesRes.source,
     trajectoriesRes.source,
     softSkillsRes.source,
+    splashPhrasesRes.source,
     legalDocsRes.source,
   ]
 
@@ -649,6 +672,7 @@ export async function loadPortfolioBundle(
       technologies: technologiesRes.items,
       trajectories: trajectoriesRes.items,
       softSkills: softSkillsRes.items,
+      splashPhrases: splashPhrasesRes.items,
       legalDocuments: legalDocsRes.items,
     },
     source,

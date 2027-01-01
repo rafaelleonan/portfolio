@@ -175,6 +175,7 @@ export function localizePortfolioData(data: PortfolioData, locale: Locale): Port
     technologies: data.technologies.map((cat) => localizeBadgeCategory(cat, locale)),
     trajectories: data.trajectories.map((traj) => localizeTrajectory(traj, locale)),
     softSkills: data.softSkills.map((skill) => localizeSoftSkill(skill, locale)),
+    splashPhrases: data.splashPhrases,
     legalDocuments,
   }
 }

@@ -80,6 +80,7 @@ export const usePortfolioData = () => {
   const technologies = computed(() => data.value.technologies)
   const trajectories = computed(() => data.value.trajectories)
   const softSkills = computed(() => data.value.softSkills)
+  const splashPhrases = computed(() => data.value.splashPhrases ?? [])
   const legalDocuments = computed(() => data.value.legalDocuments)
 
   const getLegalDocument = (slug: LegalDocumentSlug): LegalDocument =>
@@ -119,6 +120,7 @@ export const usePortfolioData = () => {
     technologies,
     trajectories,
     softSkills,
+    splashPhrases,
     legalDocuments,
     currentStackFlat,
     currentStackByCategory,
