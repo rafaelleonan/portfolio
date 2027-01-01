@@ -334,6 +334,109 @@ async function fetchLegalDocumentsWithFallback(
   return { items: merged, source: 'fallback' }
 }
 
+function sortPortfolioProjects(a: Project, b: Project): number {
+  const featuredDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0)
+  if (featuredDiff !== 0) return featuredDiff
+  return (a.order ?? a.id ?? 99) - (b.order ?? b.id ?? 99)
+}
+
+async function fetchPortfolioProjectsWithFallback(
+  db: Firestore | null,
+  fallbackProjects: Project[],
+  bypassCache: boolean = false
+): Promise<{ items: Project[]; source: DataSource }> {
+  const cacheKey = 'projects'
+  const sortedFallback = cloneData(fallbackProjects).sort(sortPortfolioProjects)
+
+  if (!bypassCache) {
+    const cached = readCache<Project[]>(cacheKey)
+    if (cached && cached.length > 0) {
+      const hydrated = cloneData(cached)
+        .map((item) => ({
+          ...item,
+          translations: mergeTranslations(
+            item.translations,
+            PROJECTS_TRANSLATIONS[item.slug_hash]
+          ),
+        }))
+        .sort(sortPortfolioProjects)
+      return { items: hydrated, source: 'cache' }
+    }
+  }
+
+  if (!db) {
+    return { items: sortedFallback, source: 'fallback' }
+  }
+
+  try {
+    const snapshot = await withTimeout(
+      getDocs(collection(db, FIRESTORE_COLLECTIONS.PROJECTS))
+    )
+
+    const mapped = snapshot.docs
+      .map((snap, idx): Project | null => {
+        const data = snap.data()
+        // Oculta projetos marcados como rascunho no backoffice (published === false)
+        if (data.published === false) return null
+        if (!data.title) return null
+
+        const slug = String(data.slug_hash || data.slug || snap.id).trim()
+        const banner = String(
+          data.card_banner || data.coverUrl || data.ogBannerUrl || ''
+        ).trim()
+
+        const images =
+          Array.isArray(data.images) && data.images.length > 0
+            ? data.images
+            : banner
+              ? [{ src: banner, alt: String(data.title) }]
+              : []
+
+        return {
+          id: typeof data.id === 'number' ? data.id : idx + 1,
+          slug_hash: slug,
+          title: String(data.title),
+          type_project: Array.isArray(data.type_project) ? data.type_project : [],
+          current_index: 0,
+          images,
+          description: String(data.description ?? data.architectureSummary ?? ''),
+          architectureSummary: data.architectureSummary
+            ? String(data.architectureSummary)
+            : undefined,
+          highlights: Array.isArray(data.highlights)
+            ? data.highlights.map(String)
+            : undefined,
+          post_date: String(data.post_date ?? ''),
+          external_links: Array.isArray(data.external_links) ? data.external_links : [],
+          technologies: Array.isArray(data.technologies) ? data.technologies : [],
+          sections: Array.isArray(data.sections) ? data.sections : [],
+          comments: Array.isArray(data.comments) ? data.comments : [],
+          card_banner: banner || undefined,
+          updated_at: data.updated_at ? String(data.updated_at) : undefined,
+          featured: Boolean(data.featured),
+          order: typeof data.order === 'number' ? data.order : 99,
+          translations: mergeTranslations(
+            data.translations,
+            PROJECTS_TRANSLATIONS[slug]
+          ),
+        }
+      })
+      .filter((item): item is Project => item !== null)
+      .sort(sortPortfolioProjects)
+
+    if (mapped.length > 0) {
+      writeCache(cacheKey, mapped)
+      return { items: cloneData(mapped), source: 'firestore' }
+    }
+  } catch (error) {
+    if (import.meta.dev) {
+      console.warn('[Firestore] Fallback estático ativado para "projects":', error)
+    }
+  }
+
+  return { items: sortedFallback, source: 'fallback' }
+}
+
 export async function loadPortfolioBundle(
   db: Firestore | null,
   options: { bypassCache?: boolean } = {}
@@ -412,49 +515,7 @@ export async function loadPortfolioBundle(
           translations: mergeTranslations(item.translations, EDUCATION_TRANSLATIONS[item.id]),
         }))
     ),
-    fetchCollectionWithFallback<Project>(
-      db,
-      FIRESTORE_COLLECTIONS.PROJECTS,
-      'projects',
-      fallbackBundle.projects,
-      (id, data) => {
-        if (!data.slug_hash || !data.title) return null
-        const slug = String(data.slug_hash)
-        return {
-          id: typeof data.id === 'number' ? data.id : Number(id) || 0,
-          slug_hash: slug,
-          title: String(data.title),
-          type_project: Array.isArray(data.type_project) ? data.type_project : [],
-          current_index: 0,
-          images: Array.isArray(data.images) ? data.images : [],
-          description: String(data.description ?? ''),
-          architectureSummary: data.architectureSummary
-            ? String(data.architectureSummary)
-            : undefined,
-          highlights: Array.isArray(data.highlights) ? data.highlights.map(String) : undefined,
-          post_date: String(data.post_date ?? ''),
-          external_links: Array.isArray(data.external_links) ? data.external_links : [],
-          technologies: Array.isArray(data.technologies) ? data.technologies : [],
-          sections: Array.isArray(data.sections) ? data.sections : [],
-          comments: Array.isArray(data.comments) ? data.comments : [],
-          card_banner: data.card_banner ? String(data.card_banner) : undefined,
-          updated_at: data.updated_at ? String(data.updated_at) : undefined,
-          featured: Boolean(data.featured),
-          order: typeof data.order === 'number' ? data.order : 99,
-          translations: mergeTranslations(data.translations, PROJECTS_TRANSLATIONS[slug]),
-        }
-      },
-      (a, b) => (a.order ?? a.id) - (b.order ?? b.id),
-      bypass,
-      (items) =>
-        items.map((item) => ({
-          ...item,
-          translations: mergeTranslations(
-            item.translations,
-            PROJECTS_TRANSLATIONS[item.slug_hash]
-          ),
-        }))
-    ),
+    fetchPortfolioProjectsWithFallback(db, fallbackBundle.projects, bypass),
     fetchCollectionWithFallback<Course>(
       db,
       FIRESTORE_COLLECTIONS.COURSES,

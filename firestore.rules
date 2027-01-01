@@ -2,67 +2,112 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Collections públicas de leitura do portfólio (escrita apenas via Admin SDK / Console)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Somente provedores Google ou Apple podem ser administradores (sem anônimo/senha)
+    function isAllowedAdminProvider() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com'];
+    }
+
+    // Verifica existência do documento admins/{uid} ativo no Firestore
+    function isAdmin() {
+      return isAllowedAdminProvider()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false;
+    }
+
+    // Coleção de administradores
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, write: if isAdmin();
+    }
+
+    // Auditoria de tentativas de login (append-only pelo próprio uid, leitura somente admin)
+    match /auth_audit_logs/{logId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status in ['allowed', 'denied'];
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Coleções públicas do portfólio (leitura pública, escrita exclusiva do admin)
     match /profile/{docId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /projects/{projectId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /courses/{courseId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /experiences/{expId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /education/{eduId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /technologies/{techId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /trajectories/{trajectoryId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /soft_skills/{skillId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /legal_documents/{docSlug} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
-    // Feedbacks de soft skills: leitura pública e criação validada
-   match /soft_skill_feedback/{feedbackId} {
-     allow read, update, delete: if false;
-     allow create: if request.resource.data.name is string
-       && request.resource.data.name.size() > 0
-       && request.resource.data.name.size() <= 120
-       && request.resource.data.contact is string
-       && request.resource.data.contact.size() > 0
-       && request.resource.data.contact.size() <= 160
-       && request.resource.data.softSkillId is string;
-   }
+    // Coleções complementares do backoffice (SEO/feature flags e frases da splash)
+    match /site_content/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
 
-    // Mensagens de contato: somente criação validada (sem leitura pública para proteger privacidade)
+    match /splash_phrases/{phraseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Feedbacks de soft skills: criação pública validada, leitura/gestão somente admin
+    match /soft_skill_feedback/{feedbackId} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() > 0
+        && request.resource.data.contact.size() <= 160
+        && request.resource.data.softSkillId is string;
+    }
+
+    // Mensagens de contato: criação pública validada, leitura/gestão somente admin
     match /messages_contact/{messageId} {
-      allow read, update, delete: if false;
+      allow read, delete: if isAdmin();
+      allow update: if false;
       allow create: if request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 120
