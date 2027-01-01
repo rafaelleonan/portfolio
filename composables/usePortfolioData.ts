@@ -50,6 +50,23 @@ export const usePortfolioData = () => {
         source.value = result.source
         isLoaded.value = true
         lastUpdatedAt.value = Date.now()
+
+        // Stale-While-Revalidate: se veio do cache local, revalida em segundo plano no Firestore
+        // para refletir novos projetos/alterações do backoffice imediatamente sem esperar o TTL de 15min
+        if (result.source === 'cache' && !options.bypassCache && db) {
+          void loadPortfolioBundle(db, { bypassCache: true })
+            .then((fresh) => {
+              if (fresh.source === 'firestore') {
+                rawData.value = fresh.data
+                source.value = fresh.source
+                lastUpdatedAt.value = Date.now()
+              }
+            })
+            .catch(() => {
+              // Mantém o cache atual silenciosamente se a revalidação falhar
+            })
+        }
+
         return result.data
       })
       .catch(() => {

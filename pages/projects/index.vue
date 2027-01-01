@@ -91,6 +91,14 @@ const showNextSlide = (project: Project) => {
   slideIndexMap[project.slug_hash] = (current + 1) % totalSlides
 }
 
+const isSlideVisibleOrAdjacent = (index: number, project: Project): boolean => {
+  const total = project.images.length
+  if (total <= 3) return true
+  const current = getCurrentIndex(project)
+  const diff = Math.abs(index - current)
+  return diff <= 1 || diff === total - 1
+}
+
 const getSlideClass = (index: number, project: Project): string => {
   const current = getCurrentIndex(project)
   if (index === current) return 'active'
@@ -439,10 +447,12 @@ onUnmounted(() => {
                 :class="getSlideClass(iKey, project)"
               >
                 <img
+                  v-if="isSlideVisibleOrAdjacent(iKey, project)"
                   :src="slide.src"
                   :alt="slide.alt"
                   :class="getSlideClassImg(iKey, project)"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -490,9 +500,17 @@ onUnmounted(() => {
               :key="`tech-key-${techKey}`"
               class="badge-xs slide-techs"
             >
-              <img :src="tech.icon_url" width="12" height="12" :alt="tech.name" loading="lazy" />
+              <img
+                v-if="tech.icon_url"
+                :src="tech.icon_url"
+                width="12"
+                height="12"
+                :alt="tech.name"
+                loading="lazy"
+                decoding="async"
+              />
               <div class="badge-title">{{ tech.name }}</div>
-              <div class="badge-version">{{ tech.version }}</div>
+              <div v-if="tech.version" class="badge-version">{{ tech.version }}</div>
             </div>
           </div>
           <div class="text-resume">
